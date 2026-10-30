@@ -1,0 +1,109 @@
+{
+  "versao": "1.0",
+  "projeto": "A Arca dos Três Guardiões da Escola",
+  "data_atualizacao": "2026-10-30T21:27:44.403110Z",
+  "cena_atual": 3,
+  "alunos_atribuidos": {
+    "palavras": "",
+    "numeros": "",
+    "natureza": ""
+  },
+  "enigmas": {
+    "words": [
+      true,
+      true,
+      false
+    ],
+    "numbers": [
+      true,
+      true,
+      false
+    ],
+    "nature": [
+      false,
+      false,
+      false
+    ]
+  },
+  "discos": {
+    "words": [
+      "L",
+      "I",
+      "V",
+      "R",
+      "O",
+      "S"
+    ],
+    "numbers": [
+      2,
+      4,
+      6,
+      6,
+      8
+    ],
+    "nature": [
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A"
+    ]
+  },
+  "discos_destrancados": {
+    "words": true,
+    "numbers": false,
+    "nature": false
+  },
+  "alavancas_cofre": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cofre_aberto": false,
+  "respostas_enigmas": {
+    "words": {
+      "step1": {
+        "inputWords1_1": "L",
+        "inputWords1_2": "I"
+      },
+      "step2": {
+        "inputWords2_1": "V",
+        "inputWords2_2": "R"
+      },
+      "step3": {
+        "inputWords3": "LIVROS"
+      }
+    },
+    "numbers": {
+      "step1": {
+        "numAns1_1": "6",
+        "numAns1_2": "7",
+        "numAns1_3": "4",
+        "numAns1_4": "2",
+        "numAns1_5": "8",
+        "numAns1_6": "5"
+      },
+      "step2": {
+        "intruder": 5
+      },
+      "step3": {
+        "numPos1": "2",
+        "numPos2": "4",
+        "numPos3": "6",
+        "numPos4": "7",
+        "numPos5": "8"
+      }
+    },
+    "nature": {
+      "step1": {},
+      "step2": {},
+      "step3": {}
+    }
+  }
+}

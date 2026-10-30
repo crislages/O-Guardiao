@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Professor — A Arca dos Três Guardiões</title>
+  <meta name="description" content="Área de gestão e controlo do professor para o Escape Room educativo. Permite monitorizar os 3 grupos em direto e reiniciar os dados para novas turmas.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css?v=4.2">
+  <style>
+    .admin-container {
+      max-width: 1200px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .admin-header-card {
+      background: linear-gradient(145deg, rgba(20, 27, 45, 0.95), rgba(11, 15, 25, 0.98));
+      border: 1px solid rgba(230, 180, 34, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .admin-title-box h1 {
+      font-family: var(--font-title);
+      font-size: 1.6rem;
+      color: var(--gold-glow);
+      margin: 0 0 0.3rem 0;
+    }
+
+    .admin-title-box p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .admin-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-open-game {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 0.65rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+    }
+
+    .btn-open-game:hover {
+      background: rgba(230, 180, 34, 0.15);
+      border-color: var(--gold-primary);
+      color: var(--gold-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-admin-restart {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      border: 1.5px solid #f87171;
+      padding: 0.65rem 1.4rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+      font-family: inherit;
+    }
+
+    .btn-admin-restart:hover {
+      filter: brightness(1.15);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(239, 68, 68, 0.6);
+    }
+
+    /* Live Monitoring Grid */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+    }
+
+    @media (max-width: 992px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .admin-card {
+      background: rgba(14, 20, 35, 0.85);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .admin-card.words-panel { border: 2px solid #f97316; }
+    .admin-card.numbers-panel { border: 2px solid #38bdf8; }
+    .admin-card.nature-panel { border: 2px solid #22c55e; }
+
+    .admin-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 0.8rem;
+    }
+
+    .admin-card-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: #fff;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .admin-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      letter-spacing: 0.5px;
+    }
+
+    .admin-badge.unlocked {
+      background: rgba(34, 197, 94, 0.25);
+      border: 1px solid #22c55e;
+      color: #86efac;
+    }
+
+    .admin-badge.locked {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #94a3b8;
+    }
+
+    .admin-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+
+    .admin-row-title {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .admin-row-val {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .enigmas-step-tracker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .step-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.4rem;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .step-box.done {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .step-box.pending {
+      color: #94a3b8;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .disc-values-row {
+      display: flex;
+      gap: 0.35rem;
+      justify-content: center;
+      margin-top: 0.2rem;
+    }
+
+    .disc-pill-val {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      padding: 0.25rem 0.5rem;
+      font-family: var(--font-title);
+      font-weight: 700;
+      color: var(--gold-glow);
+      font-size: 0.95rem;
+    }
+
+    /* Vault Monitor Panel */
+    .vault-monitor-card {
+      background: linear-gradient(145deg, rgba(20, 27, 45, 0.9), rgba(11, 15, 25, 0.95));
+      border: 2px solid var(--gold-primary);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .vault-monitor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 0.8rem;
+    }
+
+    .vault-monitor-header h2 {
+      font-family: var(--font-title);
+      font-size: 1.4rem;
+      color: var(--gold-glow);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .levers-monitor-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 768px) {
+      .levers-monitor-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .lever-monitor-cell {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.4rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: var(--transition);
+    }
+
+    .lever-monitor-cell.active-1 {
+      border-color: #ffd700;
+      background: rgba(230, 180, 34, 0.2);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+    }
+
+    .lever-monitor-cell .num {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .lever-monitor-cell .val {
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-family: var(--font-title);
+      color: #fff;
+    }
+
+    .lever-monitor-cell.active-1 .val {
+      color: #ffd700;
+    }
+
+    /* Modal de Confirmação */
+    .admin-modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .admin-modal-backdrop.hidden {
+      display: none !important;
+    }
+
+    .admin-modal-box {
+      background: linear-gradient(145deg, #1b1318, #0b0709);
+      border: 2px solid #ef4444;
+      border-radius: var(--radius-lg);
+      padding: 2rem 2.2rem;
+      max-width: 520px;
+      width: 92%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .admin-modal-icon {
+      font-size: 3rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .admin-modal-box h3 {
+      font-family: var(--font-title);
+      color: #f87171;
+      font-size: 1.45rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .admin-modal-desc {
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 0.6rem;
+    }
+
+    .admin-modal-subdesc {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-bottom: 1.8rem;
+    }
+
+    .admin-modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulseDot 2s infinite;
+      margin-right: 0.4rem;
+    }
+
+    .audio-toast {
+      position: fixed;
+      top: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.95), rgba(16, 185, 129, 0.95));
+      color: #ffffff;
+      padding: 1rem 2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 25px rgba(34, 197, 94, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      z-index: 10000;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      text-align: center;
+      max-width: 90vw;
+      pointer-events: none;
+    }
+
+    .audio-toast.hidden {
+      display: none;
+      opacity: 0;
+      transform: translate(-50%, -20px);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo-badge">
+      <span class="icon">✨</span>
+      <div>
+        <span class="academy-tag">Escola dos Guardiões</span>
+        <h1 class="main-title">Painel do Professor</h1>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <a href="index.html" target="_blank" class="btn-open-game">
+        <span>🎮 Abrir Ecrã dos Alunos</span>
+      </a>
+      <button class="btn-admin-restart" onclick="openResetModal()">
+        <span>↺ Reiniciar Aventura / Limpar Dados</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="adminToast" class="audio-toast hidden"></div>
+
+  <main class="admin-container">
+    <div class="admin-header-card">
+      <div class="admin-title-box">
+        <h1>Centro de Monitorização em Direto</h1>
+        <p>
+          <span class="live-dot"></span>
+          Sincronização colaborativa em direto com os computadores da sala. Última atualização: <span id="lastSyncTime" style="color:#fff; font-weight:600;">—</span>
+        </p>
+      </div>
+      <div>
+        <span style="font-size: 0.85rem; color: #94a3b8;">Ficheiro central: <code>jogos_guardioes.json</code></span>
+      </div>
+    </div>
+
+    <!-- 3 Groups Monitoring Grid -->
+    <div class="admin-grid">
+      <!-- 1. Palavras -->
+      <div class="admin-card words-panel">
+        <div class="admin-card-header">
+          <h2>📜 Guardiões das Palavras</h2>
+          <span class="admin-badge locked" id="badgeWords">🔒 Trancado</span>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">👥 Alunos Atribuídos</span>
+          <span class="admin-row-val" id="teamWords">Sem alunos</span>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">🧩 Enigmas de Português</span>
+          <div class="enigmas-step-tracker">
+            <div class="step-box pending" id="stepWords1">1. Decomposição<br><strong id="stepWords1Status">🔒</strong></div>
+            <div class="step-box pending" id="stepWords2">2. Abstração<br><strong id="stepWords2Status">🔒</strong></div>
+            <div class="step-box pending" id="stepWords3">3. Algoritmo<br><strong id="stepWords3Status">🔒</strong></div>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">🔤 Disco Alfabético (Palavra Secreta: LIVROS)</span>
+          <div class="disc-values-row" id="discRowWords">
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Números -->
+      <div class="admin-card numbers-panel">
+        <div class="admin-card-header">
+          <h2>🔢 Guardiões dos Números</h2>
+          <span class="admin-badge locked" id="badgeNumbers">🔒 Trancado</span>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">👥 Alunos Atribuídos</span>
+          <span class="admin-row-val" id="teamNumbers">Sem alunos</span>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">🧩 Enigmas de Matemática</span>
+          <div class="enigmas-step-tracker">
+            <div class="step-box pending" id="stepNumbers1">1. Cálculos<br><strong id="stepNumbers1Status">🔒</strong></div>
+            <div class="step-box pending" id="stepNumbers2">2. Intruso<br><strong id="stepNumbers2Status">🔒</strong></div>
+            <div class="step-box pending" id="stepNumbers3">3. Ordenação<br><strong id="stepNumbers3Status">🔒</strong></div>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">🔢 Disco Numérico (Código Secreto: 2 4 6 7 8)</span>
+          <div class="disc-values-row" id="discRowNumbers">
+            <span class="disc-pill-val">0</span>
+            <span class="disc-pill-val">0</span>
+            <span class="disc-pill-val">0</span>
+            <span class="disc-pill-val">0</span>
+            <span class="disc-pill-val">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Natureza -->
+      <div class="admin-card nature-panel">
+        <div class="admin-card-header">
+          <h2>🌿 Guardiões da Natureza</h2>
+          <span class="admin-badge locked" id="badgeNature">🔒 Trancado</span>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">👥 Alunos Atribuídos</span>
+          <span class="admin-row-val" id="teamNature">Sem alunos</span>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">🧩 Enigmas do Ciclo da Água</span>
+          <div class="enigmas-step-tracker">
+            <div class="step-box pending" id="stepNature1">1. Ciclo Água<br><strong id="stepNature1Status">🔒</strong></div>
+            <div class="step-box pending" id="stepNature2">2. Símbolos<br><strong id="stepNature2Status">🔒</strong></div>
+            <div class="step-box pending" id="stepNature3">3. Elementos<br><strong id="stepNature3Status">🔒</strong></div>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <span class="admin-row-title">💧 Disco da Natureza (Palavra Secreta: FONTES)</span>
+          <div class="disc-values-row" id="discRowNature">
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">A</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Vault Monitoring -->
+    <div class="vault-monitor-card">
+      <div class="vault-monitor-header">
+        <h2>🔐 O Cofre Final (A Arca da Escola)</h2>
+        <span class="admin-badge locked" id="badgeVault">🔒 Arca Trancada</span>
+      </div>
+
+      <div class="admin-row">
+        <span class="admin-row-title">Posição Atual das 8 Alavancas (Sequência Correta: 1, 0, 1, 0, 1, 0, 1, 0)</span>
+        <div class="levers-monitor-grid" id="leversGrid">
+          <div class="lever-monitor-cell" id="lmon_0"><span class="num">1. Sol</span><span class="val" id="lval_0">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_1"><span class="num">2. Tempestade</span><span class="val" id="lval_1">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_2"><span class="num">3. Coruja</span><span class="val" id="lval_2">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_3"><span class="num">4. Rocha</span><span class="val" id="lval_3">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_4"><span class="num">5. Broto</span><span class="val" id="lval_4">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_5"><span class="num">6. Vento</span><span class="val" id="lval_5">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_6"><span class="num">7. Gota</span><span class="val" id="lval_6">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_7"><span class="num">8. Névoa</span><span class="val" id="lval_7">0</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal de Confirmação do Reinício (Área do Professor) -->
+  <div id="resetConfirmModal" class="admin-modal-backdrop hidden">
+    <div class="admin-modal-box">
+      <div class="admin-modal-icon">⚠️</div>
+      <h3>Reiniciar e Limpar Dados?</h3>
+      <p class="admin-modal-desc">
+        Tem a certeza que deseja limpar todos os dados do jogo em <strong>jogos_guardioes.json</strong>?
+      </p>
+      <p class="admin-modal-subdesc">
+        Esta ação irá repor todos os enigmas, discos e alavancas ao estado inicial zero, preparando os computadores para uma nova aula ou turma.
+      </p>
+      <div class="admin-modal-actions">
+        <button class="btn-cancel-modal" onclick="closeResetModal()">Cancelar</button>
+        <button class="btn-admin-restart" id="btnExecuteReset" onclick="executeReset()">↺ Sim, Limpar Tudo e Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openResetModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function showAdminToast(msg) {
+      const t = document.getElementById('adminToast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 4000);
+    }
+
+    async function executeReset() {
+      const btnReset = document.getElementById('btnExecuteReset');
+      if (btnReset) {
+        btnReset.disabled = true;
+        btnReset.innerHTML = '<span>⏳ A Limpar Dados...</span>';
+      }
+
+      try {
+        const res = await fetch('/api/reset-game', { method: 'POST' });
+        if (res.ok) {
+          closeResetModal();
+          await fetchStatus();
+          showAdminToast('✨ Jogo reiniciado com sucesso! Todos os dados em jogos_guardioes.json foram repostos a zero.');
+        } else {
+          showAdminToast('⚠️ Erro ao reiniciar o jogo no servidor.');
+        }
+      } catch (e) {
+        showAdminToast('⚠️ Erro de comunicação com o servidor: ' + e);
+      } finally {
+        if (btnReset) {
+          btnReset.disabled = false;
+          btnReset.innerHTML = '↺ Sim, Limpar Tudo e Reiniciar';
+        }
+      }
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/load-game?t=' + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          renderDashboard(data);
+        }
+      } catch (err) {
+        console.warn('Erro ao obter estado:', err);
+      }
+    }
+
+    function renderDashboard(data) {
+      if (!data) return;
+
+      // Hora
+      if (data.data_atualizacao) {
+        document.getElementById('lastSyncTime').textContent = new Date(data.data_atualizacao).toLocaleTimeString('pt-PT');
+      }
+
+      // Alunos
+      document.getElementById('teamWords').textContent = data.alunos_atribuidos?.palavras || 'Sem alunos atribuídos';
+      document.getElementById('teamNumbers').textContent = data.alunos_atribuidos?.numeros || 'Sem alunos atribuídos';
+      document.getElementById('teamNature').textContent = data.alunos_atribuidos?.natureza || 'Sem alunos atribuídos';
+
+      // Discos Destrancados
+      const wordsUnlocked = !!data.discos_destrancados?.words;
+      const numbersUnlocked = !!data.discos_destrancados?.numbers;
+      const natureUnlocked = !!data.discos_destrancados?.nature;
+
+      const bWords = document.getElementById('badgeWords');
+      bWords.className = 'admin-badge ' + (wordsUnlocked ? 'unlocked' : 'locked');
+      bWords.textContent = wordsUnlocked ? '🔓 Destrancado ✓' : '🔒 Trancado';
+
+      const bNums = document.getElementById('badgeNumbers');
+      bNums.className = 'admin-badge ' + (numbersUnlocked ? 'unlocked' : 'locked');
+      bNums.textContent = numbersUnlocked ? '🔓 Destrancado ✓' : '🔒 Trancado';
+
+      const bNat = document.getElementById('badgeNature');
+      bNat.className = 'admin-badge ' + (natureUnlocked ? 'unlocked' : 'locked');
+      bNat.textContent = natureUnlocked ? '🔓 Destrancado ✓' : '🔒 Trancado';
+
+      // Enigmas
+      ['words', 'numbers', 'nature'].forEach(group => {
+        const arr = data.enigmas?.[group] || [false, false, false];
+        const gCap = group.charAt(0).toUpperCase() + group.slice(1);
+        for (let i = 1; i <= 3; i++) {
+          const isDone = !!arr[i - 1];
+          const el = document.getElementById(`step${gCap}${i}`);
+          const st = document.getElementById(`step${gCap}${i}Status`);
+          if (el) el.className = 'step-box ' + (isDone ? 'done' : 'pending');
+          if (st) st.textContent = isDone ? '✓ Feito' : '🔒 Pendente';
+        }
+      });
+
+      // Valores dos Discos
+      if (data.discos) {
+        ['words', 'numbers', 'nature'].forEach(group => {
+          const arr = data.discos[group];
+          const gCap = group.charAt(0).toUpperCase() + group.slice(1);
+          const container = document.getElementById(`discRow${gCap}`);
+          if (container && Array.isArray(arr)) {
+            container.innerHTML = arr.map(v => `<span class="disc-pill-val">${v}</span>`).join('');
+          }
+        });
+      }
+
+      // Alavancas
+      const levers = data.alavancas_cofre || [0,0,0,0,0,0,0,0];
+      for (let i = 0; i < 8; i++) {
+        const val = levers[i] || 0;
+        const cell = document.getElementById(`lmon_${i}`);
+        const vElem = document.getElementById(`lval_${i}`);
+        if (cell) {
+          if (val === 1) cell.classList.add('active-1');
+          else cell.classList.remove('active-1');
+        }
+        if (vElem) vElem.textContent = String(val);
+      }
+
+      // Cofre
+      const vaultOk = !!data.cofre_aberto;
+      const bVault = document.getElementById('badgeVault');
+      bVault.className = 'admin-badge ' + (vaultOk ? 'unlocked' : 'locked');
+      bVault.textContent = vaultOk ? '🏆 Arca Conquistada!' : '🔒 Arca Trancada';
+    }
+
+    // Inicialização e Polling
+    fetchStatus();
+    setInterval(fetchStatus, 2500);
+  </script>
+</body>
+</html>
