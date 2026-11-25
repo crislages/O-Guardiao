@@ -390,15 +390,18 @@
       position: fixed;
       top: 5rem;
       left: 50%;
+      bottom: auto;
+      right: auto;
+      width: fit-content;
       transform: translateX(-50%);
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.95), rgba(16, 185, 129, 0.95));
-      color: #ffffff;
-      padding: 1rem 2rem;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 1rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 25px rgba(34, 197, 94, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(34, 197, 94, 0.3);
+      border: 1px solid rgba(34, 197, 94, 0.6);
       z-index: 10000;
       backdrop-filter: blur(12px);
       transition: all 0.3s ease;
@@ -412,9 +415,89 @@
       opacity: 0;
       transform: translate(-50%, -20px);
     }
+
+    .prof-auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: radial-gradient(circle at 50% 40%, #162038 0%, #070a12 85%);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .prof-auth-overlay.hidden {
+      display: none !important;
+    }
+
+    .prof-auth-card {
+      background: linear-gradient(160deg, #151e33 0%, #0b0f19 100%);
+      border: 2px solid rgba(230, 180, 34, 0.5);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem 2rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85), 0 0 35px rgba(230, 180, 34, 0.18);
+    }
+
+    .prof-auth-card h2 {
+      font-family: var(--font-title);
+      color: var(--gold-glow);
+      font-size: 1.4rem;
+      margin: 0.4rem 0 0.6rem;
+    }
+
+    .prof-auth-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .prof-auth-input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 0.4rem;
+      font-weight: 800;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(230, 180, 34, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+
+    .prof-auth-input:focus {
+      border-color: var(--gold-glow);
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+    }
+
+    .prof-auth-error {
+      color: #f87171;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+      min-height: 1.2em;
+    }
   </style>
 </head>
 <body>
+  <div id="profAuthOverlay" class="prof-auth-overlay">
+    <div class="prof-auth-card">
+      <div style="font-size: 2.4rem;">🔐</div>
+      <h2>Área Reservada ao Professor</h2>
+      <p>Introduz a senha para aceder ao painel de monitorização e controlo.</p>
+      <input type="password" id="profPasswordInput" class="prof-auth-input" maxlength="10" placeholder="••••" autocomplete="off" onkeyup="if(event.key==='Enter') checkProfPassword()">
+      <div id="profAuthError" class="prof-auth-error"></div>
+      <button type="button" class="btn-open-game" style="width: 100%; justify-content: center; padding: 0.75rem;" onclick="checkProfPassword()">
+        <span>🔓 Entrar no Painel</span>
+      </button>
+    </div>
+  </div>
   <header class="app-header">
     <div class="logo-badge">
       <span class="icon">✨</span>
@@ -445,8 +528,14 @@
           Sincronização colaborativa em direto com os computadores da sala. Última atualização: <span id="lastSyncTime" style="color:#fff; font-weight:600;">—</span>
         </p>
       </div>
-      <div>
+      <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
         <span style="font-size: 0.85rem; color: #94a3b8;">Ficheiro central: <code>jogos_guardioes.json</code></span>
+        <button type="button" class="btn-back-app" onclick="manualRefreshStatus()" title="Atualizar dados do painel agora">🔄 Atualizar</button>
+        <button type="button" class="btn-back-app" onclick="exportGameJson()" title="Descarregar estado atual em JSON">📥 Exportar JSON</button>
+        <label class="btn-back-app" style="cursor: pointer;" title="Carregar estado a partir de um ficheiro JSON">
+          📤 Importar JSON
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" onchange="importGameJson(event)">
+        </label>
       </div>
     </div>
 
@@ -508,7 +597,7 @@
         </div>
 
         <div class="admin-row">
-          <span class="admin-row-title">🔢 Disco Numérico (Código Secreto: 2 4 6 7 8)</span>
+          <span class="admin-row-title">🔢 Disco Numérico (Código Secreto: 6 1 4 2 6)</span>
           <div class="disc-values-row" id="discRowNumbers">
             <span class="disc-pill-val">0</span>
             <span class="disc-pill-val">0</span>
@@ -532,23 +621,20 @@
         </div>
 
         <div class="admin-row">
-          <span class="admin-row-title">🧩 Enigmas do Ciclo da Água</span>
+          <span class="admin-row-title">🧩 Enigmas de Estudo do Meio</span>
           <div class="enigmas-step-tracker">
-            <div class="step-box pending" id="stepNature1">1. Ciclo Água<br><strong id="stepNature1Status">🔒</strong></div>
-            <div class="step-box pending" id="stepNature2">2. Símbolos<br><strong id="stepNature2Status">🔒</strong></div>
-            <div class="step-box pending" id="stepNature3">3. Elementos<br><strong id="stepNature3Status">🔒</strong></div>
+            <div class="step-box pending" id="stepNature1">1. Grupos<br><strong id="stepNature1Status">🔒</strong></div>
+            <div class="step-box pending" id="stepNature2">2. Pistas Guia<br><strong id="stepNature2Status">🔒</strong></div>
+            <div class="step-box pending" id="stepNature3">3. 3 Animais<br><strong id="stepNature3Status">🔒</strong></div>
           </div>
         </div>
 
         <div class="admin-row">
-          <span class="admin-row-title">💧 Disco da Natureza (Palavra Secreta: FONTES)</span>
+          <span class="admin-row-title">🐾 Disco da Natureza (Animais: 🐘 🐧 🐢)</span>
           <div class="disc-values-row" id="discRowNature">
-            <span class="disc-pill-val">A</span>
-            <span class="disc-pill-val">A</span>
-            <span class="disc-pill-val">A</span>
-            <span class="disc-pill-val">A</span>
-            <span class="disc-pill-val">A</span>
-            <span class="disc-pill-val">A</span>
+            <span class="disc-pill-val">🦁</span>
+            <span class="disc-pill-val">🦁</span>
+            <span class="disc-pill-val">🦁</span>
           </div>
         </div>
       </div>
@@ -557,21 +643,16 @@
     <!-- Final Vault Monitoring -->
     <div class="vault-monitor-card">
       <div class="vault-monitor-header">
-        <h2>🔐 O Cofre Final (A Arca da Escola)</h2>
+        <h2>🔐 O Cofre Final (Baú de 3 Dígitos)</h2>
         <span class="admin-badge locked" id="badgeVault">🔒 Arca Trancada</span>
       </div>
 
       <div class="admin-row">
-        <span class="admin-row-title">Posição Atual das 8 Alavancas (Sequência Correta: 1, 0, 1, 0, 1, 0, 1, 0)</span>
+        <span class="admin-row-title">Código Atual no Cadeado do Baú (3 Dígitos)</span>
         <div class="levers-monitor-grid" id="leversGrid">
-          <div class="lever-monitor-cell" id="lmon_0"><span class="num">1. Sol</span><span class="val" id="lval_0">0</span></div>
-          <div class="lever-monitor-cell" id="lmon_1"><span class="num">2. Tempestade</span><span class="val" id="lval_1">0</span></div>
-          <div class="lever-monitor-cell" id="lmon_2"><span class="num">3. Coruja</span><span class="val" id="lval_2">0</span></div>
-          <div class="lever-monitor-cell" id="lmon_3"><span class="num">4. Rocha</span><span class="val" id="lval_3">0</span></div>
-          <div class="lever-monitor-cell" id="lmon_4"><span class="num">5. Broto</span><span class="val" id="lval_4">0</span></div>
-          <div class="lever-monitor-cell" id="lmon_5"><span class="num">6. Vento</span><span class="val" id="lval_5">0</span></div>
-          <div class="lever-monitor-cell" id="lmon_6"><span class="num">7. Gota</span><span class="val" id="lval_6">0</span></div>
-          <div class="lever-monitor-cell" id="lmon_7"><span class="num">8. Névoa</span><span class="val" id="lval_7">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_0"><span class="num">Dígito 1</span><span class="val" id="lval_0">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_1"><span class="num">Dígito 2</span><span class="val" id="lval_1">0</span></div>
+          <div class="lever-monitor-cell" id="lmon_2"><span class="num">Dígito 3</span><span class="val" id="lval_2">0</span></div>
         </div>
       </div>
     </div>
@@ -596,6 +677,33 @@
   </div>
 
   <script>
+    const PROF_PIN = '7531';
+
+    function checkProfPassword() {
+      const inp = document.getElementById('profPasswordInput');
+      const err = document.getElementById('profAuthError');
+      const overlay = document.getElementById('profAuthOverlay');
+      if (!inp) return;
+      if (inp.value.trim() === PROF_PIN) {
+        try { sessionStorage.setItem('prof_auth_ok', 'true'); } catch (e) {}
+        if (overlay) overlay.classList.add('hidden');
+        if (err) err.textContent = '';
+      } else {
+        if (err) err.textContent = '⚠️ Senha incorreta! Tenta novamente.';
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    (function initProfAuth() {
+      try {
+        if (sessionStorage.getItem('prof_auth_ok') === 'true') {
+          const overlay = document.getElementById('profAuthOverlay');
+          if (overlay) overlay.classList.add('hidden');
+        }
+      } catch (e) {}
+    })();
+
     function openResetModal() {
       const modal = document.getElementById('resetConfirmModal');
       if (modal) modal.classList.remove('hidden');
@@ -614,6 +722,18 @@
       setTimeout(() => t.classList.add('hidden'), 4000);
     }
 
+    function getEmptyDashboardState() {
+      return {
+        data_atualizacao: new Date().toISOString(),
+        alunos_atribuidos: { palavras: '', numeros: '', natureza: '' },
+        enigmas: { words: [false, false, false], numbers: [false, false, false], nature: [false, false, false] },
+        discos: { words: ['A', 'A', 'A', 'A', 'A', 'A'], numbers: [0, 0, 0, 0, 0], nature: ['🦁', '🦁', '🦁'] },
+        discos_destrancados: { words: false, numbers: false, nature: false },
+        alavancas_cofre: [0, 0, 0],
+        cofre_aberto: false
+      };
+    }
+
     async function executeReset() {
       const btnReset = document.getElementById('btnExecuteReset');
       if (btnReset) {
@@ -621,17 +741,23 @@
         btnReset.innerHTML = '<span>⏳ A Limpar Dados...</span>';
       }
 
+      // Atualizar o painel imediatamente para estado limpo
+      const emptyState = getEmptyDashboardState();
+      localStorage.removeItem('guardioes_shared_state');
+      latestDashboardData = emptyState;
+      renderDashboard(emptyState);
+      closeResetModal();
+
       try {
         const res = await fetch('/api/reset-game', { method: 'POST' });
         if (res.ok) {
-          closeResetModal();
           await fetchStatus();
           showAdminToast('✨ Jogo reiniciado com sucesso! Todos os dados em jogos_guardioes.json foram repostos a zero.');
         } else {
-          showAdminToast('⚠️ Erro ao reiniciar o jogo no servidor.');
+          showAdminToast('✨ Jogo reiniciado localmente (modo estático / Vercel).');
         }
       } catch (e) {
-        showAdminToast('⚠️ Erro de comunicação com o servidor: ' + e);
+        showAdminToast('✨ Jogo reiniciado localmente.');
       } finally {
         if (btnReset) {
           btnReset.disabled = false;
@@ -640,15 +766,77 @@
       }
     }
 
+    let latestDashboardData = null;
+
     async function fetchStatus() {
       try {
         const res = await fetch('/api/load-game?t=' + Date.now());
         if (res.ok) {
           const data = await res.json();
+          latestDashboardData = data;
           renderDashboard(data);
+          return;
+        }
+      } catch (err) {}
+
+      // Fallback para Vercel / armazenamento local (localStorage ou jogos_guardioes.json estático)
+      try {
+        const localRaw = localStorage.getItem('guardioes_shared_state');
+        if (localRaw) {
+          const localData = JSON.parse(localRaw);
+          latestDashboardData = localData;
+          renderDashboard(localData);
+          return;
+        }
+        const staticRes = await fetch('jogos_guardioes.json?t=' + Date.now());
+        if (staticRes.ok) {
+          const staticData = await staticRes.json();
+          latestDashboardData = staticData;
+          renderDashboard(staticData);
         }
       } catch (err) {
         console.warn('Erro ao obter estado:', err);
+      }
+    }
+
+    async function manualRefreshStatus() {
+      await fetchStatus();
+      showAdminToast('🔄 Painel atualizado!');
+    }
+
+    function exportGameJson() {
+      const data = latestDashboardData || JSON.parse(localStorage.getItem('guardioes_shared_state') || '{}');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'jogos_guardioes.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showAdminToast('📥 Ficheiro jogos_guardioes.json exportado!');
+    }
+
+    async function importGameJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        localStorage.setItem('guardioes_shared_state', JSON.stringify(data));
+        try {
+          await fetch('/api/save-game', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data, null, 2)
+          });
+        } catch (e) {}
+        latestDashboardData = data;
+        renderDashboard(data);
+        showAdminToast('📤 Ficheiro JSON importado com sucesso!');
+      } catch (err) {
+        showAdminToast('⚠️ Ficheiro JSON inválido.');
+      } finally {
+        event.target.value = '';
       }
     }
 
@@ -685,9 +873,10 @@
       // Enigmas
       ['words', 'numbers', 'nature'].forEach(group => {
         const arr = data.enigmas?.[group] || [false, false, false];
+        const discUnlocked = !!data.discos_destrancados?.[group];
         const gCap = group.charAt(0).toUpperCase() + group.slice(1);
         for (let i = 1; i <= 3; i++) {
-          const isDone = !!arr[i - 1];
+          const isDone = discUnlocked || !!arr[i - 1];
           const el = document.getElementById(`step${gCap}${i}`);
           const st = document.getElementById(`step${gCap}${i}Status`);
           if (el) el.className = 'step-box ' + (isDone ? 'done' : 'pending');

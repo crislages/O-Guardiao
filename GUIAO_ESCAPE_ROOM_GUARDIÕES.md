@@ -404,6 +404,6 @@ O protótipo digital foi desenhado para funcionamento colaborativo em sala de au
    * **No Enigma 3:** Um botão especial destaca e direciona a atenção diretamente para o Disco Mágico ao lado (`👉 Testar no Disco ao Lado 🔓`).
    * **Indicador de Passos (*Rollup Stepper*):** No topo de cada missão, uma barra de progresso mística mostra os 3 enigmas (`1`, `2`, `3`), indicando quais estão desbloqueados (com visto verde) e quais estão trancados (com cadeado 🔒), permitindo também alternar com um clique entre os cartões já conquistados e rever as respostas gravadas.
 
-6. **Proteção contra Atualização de Página (F5) e Exclusividade de Reinício:**
-   * **Imunidade ao Refresh (F5):** Ao atualizar a página (F5 ou recarregamento do navegador) em qualquer computador, os dados da aplicação e do ficheiro central jogos_guardioes.json **nunca são apagados**. O sistema carrega previamente o estado persistido do servidor antes de qualquer ação, restaurando fielmente a cena ativa, o separador da missão, os enigmas já destrancados e todas as respostas guardadas.
-   * **Exclusividade do Painel do Professor (professor.html):** A **única forma** de apagar ou repor os dados do jogo é através da Área do Professor (professor.html), mediante confirmação no modal de segurança com o botão ↺ Sim, Limpar Tudo e Reiniciar (chamada à API /api/reset-game).
+
+
+

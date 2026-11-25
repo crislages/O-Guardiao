@@ -33,14 +33,14 @@ INITIAL_GAME_STATE = {
     "discos": {
         "words": ["A", "A", "A", "A", "A", "A"],
         "numbers": [0, 0, 0, 0, 0],
-        "nature": ["A", "A", "A", "A", "A", "A"]
+        "nature": ["🦁", "🦁", "🦁"]
     },
     "discos_destrancados": {
         "words": False,
         "numbers": False,
         "nature": False
     },
-    "alavancas_cofre": [0, 0, 0, 0, 0, 0, 0, 0],
+    "alavancas_cofre": [0, 0, 0],
     "cofre_aberto": False,
     "respostas_enigmas": {
         "words": {

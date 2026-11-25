@@ -4,8 +4,7 @@
 
 // --- Global State ---
 const gameState = {
-  soundEnabled: true,
-  voiceEnabled: true,
+  soundEnabled: false,
   currentScene: 0,
   
   // Enigmas completion state for each group (3 flashcards per mission)
@@ -18,57 +17,36 @@ const gameState = {
   // Disc solutions & current positions
   discs: {
     words: {
-      target: ['L', 'I', 'V', 'R', 'O', 'S'],
+      target: ['P', 'O', 'E', 'M', 'A', 'S'],
       current: ['A', 'A', 'A', 'A', 'A', 'A'],
       unlocked: false
     },
     numbers: {
-      target: [2, 4, 6, 7, 8],
+      target: [6, 1, 4, 2, 6],
       current: [0, 0, 0, 0, 0],
       unlocked: false
     },
     nature: {
-      target: ['F', 'O', 'N', 'T', 'E', 'S'],
-      current: ['A', 'A', 'A', 'A', 'A', 'A'],
+      target: ['elefante', 'pinguim', 'tartaruga'],
+      current: ['golfinho', 'golfinho', 'golfinho'],
       unlocked: false
     }
   },
 
-  // 8 Levers binary state (0 = Down/Adormecida, 1 = Up/Ativada)
-  levers: [0, 0, 0, 0, 0, 0, 0, 0],
-  targetLevers: [1, 0, 1, 0, 1, 0, 1, 0],
-
-  leverData: [
-    { num: 1, sym: '☀️', name: 'Sol' },
-    { num: 2, sym: '🌧️', name: 'Tempestade' },
-    { num: 3, sym: '🦉', name: 'Coruja' },
-    { num: 4, sym: '🪨', name: 'Rocha' },
-    { num: 5, sym: '🌿', name: 'Broto' },
-    { num: 6, sym: '🌪️', name: 'Vento' },
-    { num: 7, sym: '💧', name: 'Gota' },
-    { num: 8, sym: '🌫️', name: 'Névoa' }
-  ]
+  // 3-Digit Treasure Chest state (Ordem: Natureza=4, Números=1, Palavras=3)
+  levers: [0, 0, 0],
+  targetLevers: [4, 1, 3]
 };
 
-// --- Story Scenes Data ---
+// --- Story Scenes Data (Cenas 1, 2 e 3 foram movidas para a janela de História Escrita) ---
 const storyScenes = [
   {
-    tag: "Cena 1 de 4: O Chamamento do Guardião",
-    image: "assets/images/wizard_narrator.jpg",
-    text: "Olá, pequenos exploradores! Aproximem-se sem receio. Eu sou o Guardião da vossa escola. Há muitos, muitos anos, quando este pátio onde vocês correm ainda era apenas relva e árvores antigas, escondi aqui um grande segredo… um tesouro verdadeiro, guardado com todo o cuidado para quando chegasse uma turma curiosa e corajosa como a vossa!"
-  },
-  {
-    tag: "Cena 2 de 4: As Três Equipas da Turma",
-    image: "assets/images/guardians_crests.jpg",
+    tag: "As Três Equipas da Turma",
+    image: "assets/images/guardians_crests.png",
     text: "Para desvendar este mistério, a turma foi dividida em três equipas sagradas: os Guardiões das Palavras, mestres das letras e das rimas; os Guardiões dos Números, detetives dos cálculos e das regularidades; e os Guardiões da Natureza, protetores dos ciclos da terra. Lembrem-se da regra de ouro: ninguém no mundo consegue descobrir este segredo sozinho!"
   },
   {
-    tag: "Cena 3 de 4: Os Três Discos Secretos",
-    image: "assets/images/discs_mechanism.jpg",
-    text: "Cada grupo tem em sua posse um artefato ancestral: o Disco das Palavras com 6 letras, o Disco dos Números com 5 algarismos e o Disco da Natureza com 6 letras. Cada grupo tem de resolver 3 enigmas encadeados para encontrar a combinação do seu disco e libertar o pergaminho que repousa no seu interior!"
-  },
-  {
-    tag: "Cena 4 de 4: Escolham a Vossa Missão Sagrada",
+    tag: "Escolham a Vossa Missão Sagrada",
     image: "assets/images/ancient_vault.jpg",
     text: "Chegou o momento decisivo! Cada equipa tem o seu desafio sagrado para desvendar o seu disco ancestral. Escolham democraticamente qual das três missões pretendem iniciar primeiro!"
   }
@@ -193,46 +171,15 @@ const groupMissionSpeeches = {
   },
   nature: {
     title: "Guardiões da Natureza",
-    text: "A terceira missão é dos Guardiões da Natureza! Vocês são os guardiões do recreio, os amigos da terra e os mestres do ciclo da vida. Sem respeito e união pela natureza, nenhuma fechadura se move! O vosso artefato é o Disco da Natureza de seis letras."
+    text: "A terceira missão é dos Guardiões da Natureza! Vocês são os guardiões do recreio, os amigos da terra e os mestres do ciclo da vida. Sem respeito e união pela natureza, nenhuma fechadura se move! O vosso artefato é o Disco da Natureza com três animais."
   }
 };
 
-function resetAllListenButtons() {
-  const btnWords = document.getElementById('btnListenWords');
-  const btnNumbers = document.getElementById('btnListenNumbers');
-  const btnNature = document.getElementById('btnListenNature');
-  const btnDefault = document.getElementById('btnSpeakScene');
-
-  if (btnWords) { btnWords.innerHTML = '<span>▶ Ouvir Missão</span>'; btnWords.classList.remove('playing'); }
-  if (btnNumbers) { btnNumbers.innerHTML = '<span>▶ Ouvir Missão</span>'; btnNumbers.classList.remove('playing'); }
-  if (btnNature) { btnNature.innerHTML = '<span>▶ Ouvir Missão</span>'; btnNature.classList.remove('playing'); }
-  if (btnDefault) { btnDefault.innerHTML = '<span>▶ Ouvir Narração</span>'; }
-}
-
-function playGroupSpeech(groupKey) {
-  const btn = document.getElementById(`btnListen${groupKey.charAt(0).toUpperCase() + groupKey.slice(1)}`);
-  
-  if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
-    resetAllListenButtons();
-    return;
-  }
-
-  resetAllListenButtons();
-
-  const speechData = groupMissionSpeeches[groupKey];
-  if (!speechData) return;
-
-  speakText(speechData.text, btn);
-
-  if (btn) {
-    btn.innerHTML = `<span>⏹ Parar</span>`;
-    btn.classList.add('playing');
-  }
-}
+function resetAllListenButtons() {}
 
 let saveDebounceTimer = null;
 let isServerStateLoaded = false;
+let serverSyncAvailable = false;
 
 // ========================================================
 // ESTADO ÚNICO E SINCRONIZAÇÃO COLABORATIVA ENTRE COMPUTADORES
@@ -301,28 +248,37 @@ const rollupInitialized = {
 
 
 async function initGameArchive() {
+  let loadedFromServer = false;
   try {
     const res = await fetch(`/api/load-game?t=${Date.now()}`);
     if (res.ok) {
       const data = await res.json();
       if (data) {
+        serverSyncAvailable = true;
+        loadedFromServer = true;
         applySharedState(data);
       }
     }
   } catch (err) {
-    console.warn("Aviso ao carregar dados do jogo, a usar armazenamento local:", err);
+    console.warn("Servidor local indisponível, a usar armazenamento local:", err);
+  }
+
+  if (!loadedFromServer) {
+    serverSyncAvailable = false;
     try {
       const local = localStorage.getItem('guardioes_shared_state');
       if (local) {
         applySharedState(JSON.parse(local));
       }
     } catch (e) {}
-  } finally {
-    isServerStateLoaded = true;
   }
 
-  // Ativar sincronização contínua a cada 3 segundos entre diferentes computadores da sala
-  startSyncPolling();
+  isServerStateLoaded = true;
+
+  // Ativar sincronização contínua apenas se houver backend local (/api/load-game)
+  if (serverSyncAvailable) {
+    startSyncPolling();
+  }
 }
 
 function startSyncPolling() {
@@ -346,18 +302,18 @@ function applySharedState(data) {
 
   // 1. Restaurar nomes dos alunos atribuídos (se o utilizador não estiver a escrever neles)
   if (data.alunos_atribuidos) {
-    const w = document.getElementById('assignWords');
-    const n = document.getElementById('assignNumbers');
-    const nat = document.getElementById('assignNature');
-    if (w && document.activeElement !== w && data.alunos_atribuidos.palavras !== undefined) {
-      w.value = data.alunos_atribuidos.palavras;
-    }
-    if (n && document.activeElement !== n && data.alunos_atribuidos.numeros !== undefined) {
-      n.value = data.alunos_atribuidos.numeros;
-    }
-    if (nat && document.activeElement !== nat && data.alunos_atribuidos.natureza !== undefined) {
-      nat.value = data.alunos_atribuidos.natureza;
-    }
+    const syncInput = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el && val !== undefined) {
+        el.value = val;
+      }
+    };
+    syncInput('assignWords', data.alunos_atribuidos.palavras);
+    syncInput('hubAssignWords', data.alunos_atribuidos.palavras);
+    syncInput('assignNumbers', data.alunos_atribuidos.numeros);
+    syncInput('hubAssignNumbers', data.alunos_atribuidos.numeros);
+    syncInput('assignNature', data.alunos_atribuidos.natureza);
+    syncInput('hubAssignNature', data.alunos_atribuidos.natureza);
   }
 
   // 2. Restaurar discos e segredos
@@ -365,10 +321,14 @@ function applySharedState(data) {
     ['words', 'numbers', 'nature'].forEach(type => {
       const arr = data.discos[type];
       if (Array.isArray(arr)) {
-        gameState.discs[type].current = [...arr];
-        arr.forEach((val, i) => {
+        if (type === 'nature') {
+          gameState.discs.nature.current = arr.map(v => ANIMAL_CARD_IDS.includes(v) ? v : 'golfinho');
+        } else {
+          gameState.discs[type].current = [...arr];
+        }
+        gameState.discs[type].current.forEach((val, i) => {
           const dial = document.getElementById(`dial_${type}_${i}`);
-          if (dial) dial.textContent = val;
+          if (dial) renderDialContent(type, dial, val);
         });
       }
     });
@@ -412,18 +372,14 @@ function applySharedState(data) {
     });
   }
 
-  // 4. Restaurar alavancas da Arca
+  // 4. Restaurar dígitos do cadeado do Baú (3 dígitos)
   if (Array.isArray(data.alavancas_cofre)) {
-    data.alavancas_cofre.forEach((val, idx) => {
+    for (let idx = 0; idx < 3; idx++) {
+      const val = parseInt(data.alavancas_cofre[idx], 10) || 0;
       gameState.levers[idx] = val;
-      const cell = document.getElementById(`lever_cell_${idx}`);
-      const stateDisp = document.getElementById(`lever_state_${idx}`);
-      if (cell) {
-        if (val === 1) cell.classList.add('active-1');
-        else cell.classList.remove('active-1');
-      }
-      if (stateDisp) stateDisp.textContent = String(val);
-    });
+      const disp = document.getElementById(`chest_dial_${idx}`);
+      if (disp) disp.textContent = String(val);
+    }
   }
 
   // 5. Restaurar estado dos enigmas concluídos
@@ -463,8 +419,9 @@ function applySharedState(data) {
     restoreAllEnigmaInputs();
   }
 
-  // 7. Atualizar cartões do Hub
+  // 7. Atualizar cartões do Hub e estado do Cofre Final
   updateMissionsHubUI();
+  if (typeof updateVaultLockState === 'function') updateVaultLockState();
 }
 
 function saveCurrentGameState(syncServer = true, immediate = false) {
@@ -478,15 +435,15 @@ function saveCurrentGameState(syncServer = true, immediate = false) {
   collectAllEnigmaInputs();
 
   sharedGameState.cena_atual = gameState.currentScene;
-  const w = document.getElementById('assignWords')?.value;
-  const n = document.getElementById('assignNumbers')?.value;
-  const nat = document.getElementById('assignNature')?.value;
+  const w = document.getElementById('hubAssignWords')?.value ?? document.getElementById('assignWords')?.value;
+  const n = document.getElementById('hubAssignNumbers')?.value ?? document.getElementById('assignNumbers')?.value;
+  const nat = document.getElementById('hubAssignNature')?.value ?? document.getElementById('assignNature')?.value;
   if (!sharedGameState.alunos_atribuidos) {
     sharedGameState.alunos_atribuidos = { palavras: '', numeros: '', natureza: '' };
   }
-  if (w !== undefined && w.trim() !== '') sharedGameState.alunos_atribuidos.palavras = w.trim();
-  if (n !== undefined && n.trim() !== '') sharedGameState.alunos_atribuidos.numeros = n.trim();
-  if (nat !== undefined && nat.trim() !== '') sharedGameState.alunos_atribuidos.natureza = nat.trim();
+  if (w !== undefined) sharedGameState.alunos_atribuidos.palavras = w.trim();
+  if (n !== undefined) sharedGameState.alunos_atribuidos.numeros = n.trim();
+  if (nat !== undefined) sharedGameState.alunos_atribuidos.natureza = nat.trim();
   sharedGameState.enigmas = {
     words: [...gameState.enigmas.words],
     numbers: [...gameState.enigmas.numbers],
@@ -505,14 +462,15 @@ function saveCurrentGameState(syncServer = true, immediate = false) {
   sharedGameState.alavancas_cofre = [...gameState.levers];
   sharedGameState.cofre_aberto = !!gameState.vaultUnlocked;
   sharedGameState.data_atualizacao = new Date().toISOString();
+  if (typeof updateVaultLockState === 'function') updateVaultLockState();
 
   // Persistir em localStorage
   try {
     localStorage.setItem('guardioes_shared_state', JSON.stringify(sharedGameState));
   } catch (e) {}
 
-  // Sincronizar com o ficheiro central jogos_guardioes.json via servidor Python
-  if (syncServer) {
+  // Sincronizar com o ficheiro central jogos_guardioes.json apenas quando o servidor Python estiver ativo
+  if (syncServer && serverSyncAvailable) {
     if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
     const doSync = async () => {
       try {
@@ -534,13 +492,25 @@ function saveCurrentGameState(syncServer = true, immediate = false) {
   }
 }
 
-function saveAssignments() {
-  saveCurrentGameState(true);
+function saveAssignments(sourceEl, immediate = false) {
+  if (sourceEl && sourceEl.id) {
+    const pairMap = {
+      assignWords: 'hubAssignWords',
+      hubAssignWords: 'assignWords',
+      assignNumbers: 'hubAssignNumbers',
+      hubAssignNumbers: 'assignNumbers',
+      assignNature: 'hubAssignNature',
+      hubAssignNature: 'assignNature'
+    };
+    const twinId = pairMap[sourceEl.id];
+    const twin = twinId ? document.getElementById(twinId) : null;
+    if (twin) twin.value = sourceEl.value;
+  }
+  saveCurrentGameState(true, immediate);
   updateMissionsHubUI();
 }
 
 // Disponibilizar funções globais
-window.playGroupSpeech = playGroupSpeech;
 window.saveAssignments = saveAssignments;
 window.resetAllListenButtons = resetAllListenButtons;
 window.switchTab = switchTab;
@@ -666,17 +636,16 @@ function showToast(msg) {
 
 // --- Missions Hub Dynamic UI Updater ---
 function updateMissionsHubUI() {
-  const wVal = document.getElementById('assignWords')?.value?.trim();
-  const nVal = document.getElementById('assignNumbers')?.value?.trim();
-  const natVal = document.getElementById('assignNature')?.value?.trim();
-
-  const hubW = document.getElementById('hubTeamWords');
-  const hubN = document.getElementById('hubTeamNumbers');
-  const hubNat = document.getElementById('hubTeamNature');
-
-  if (hubW) hubW.textContent = wVal ? wVal : 'Toda a Turma';
-  if (hubN) hubN.textContent = nVal ? nVal : 'Toda a Turma';
-  if (hubNat) hubNat.textContent = natVal ? natVal : 'Toda a Turma';
+  const syncVal = (primaryId, secondaryId) => {
+    const p = document.getElementById(primaryId);
+    const s = document.getElementById(secondaryId);
+    if (p && s && document.activeElement !== p && p.value !== s.value) {
+      p.value = s.value;
+    }
+  };
+  syncVal('hubAssignWords', 'assignWords');
+  syncVal('hubAssignNumbers', 'assignNumbers');
+  syncVal('hubAssignNature', 'assignNature');
 
   const wStat = document.getElementById('hubStatusWords');
   const nStat = document.getElementById('hubStatusNumbers');
@@ -713,8 +682,56 @@ function updateMissionsHubUI() {
   }
 }
 
+// --- Vault Access Lock (Trancado até os 3 grupos abrirem os discos / 3 enigmas) ---
+function isVaultAccessUnlocked() {
+  const allDiscsUnlocked = !!(
+    gameState.discs.words?.unlocked &&
+    gameState.discs.numbers?.unlocked &&
+    gameState.discs.nature?.unlocked
+  );
+  if (allDiscsUnlocked) return true;
+  return ['words', 'numbers', 'nature'].every(
+    g => Array.isArray(gameState.enigmas[g]) && gameState.enigmas[g].length === 3 && gameState.enigmas[g].every(Boolean)
+  );
+}
+
+function updateVaultLockState() {
+  const unlocked = isVaultAccessUnlocked();
+  const navVaultBtn = document.getElementById('btnNavVault');
+  if (navVaultBtn) {
+    navVaultBtn.classList.toggle('vault-locked', !unlocked);
+    navVaultBtn.innerHTML = unlocked
+      ? '<span class="nav-icon">🔐</span> O Cofre Final'
+      : '<span class="nav-icon">🔒</span> O Cofre Final';
+    navVaultBtn.title = unlocked
+      ? 'Aceder ao Cofre Final'
+      : 'Trancado: os 3 grupos têm de descobrir os 3 enigmas primeiro';
+  }
+
+  const nextBtn = document.getElementById('btnNextScene');
+  if (nextBtn && gameState.currentScene === 1) {
+    nextBtn.classList.toggle('vault-locked', !unlocked);
+    nextBtn.textContent = unlocked
+      ? '🔐 Ir para o Cofre Final ›'
+      : '🔒 Cofre Final Trancado';
+  }
+
+  const vaultContainer = document.querySelector('#tab-vault .vault-container');
+  if (vaultContainer) {
+    vaultContainer.classList.toggle('vault-mechanism-locked', !unlocked);
+  }
+}
+
 // --- Tab Switching Navigation ---
 function switchTab(tabId) {
+  if (tabId === 'tab-vault' && !isVaultAccessUnlocked()) {
+    playSound('error');
+    const w = gameState.enigmas.words.filter(Boolean).length;
+    const n = gameState.enigmas.numbers.filter(Boolean).length;
+    const nat = gameState.enigmas.nature.filter(Boolean).length;
+    showToast(`🔒 O Cofre Final está trancado! Faltam enigmas (Palavras ${w}/3, Números ${n}/3, Natureza ${nat}/3).`);
+    return;
+  }
   try {
     sessionStorage.setItem('guardioes_last_tab', tabId);
   } catch (e) {}
@@ -734,15 +751,20 @@ function switchTab(tabId) {
     if (storyPanel) {
       storyPanel.classList.add('active');
     }
-    updateScene(3);
+    updateScene(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
 
   if (tabId === 'tab-story') {
-    if (gameState.currentScene === 3) {
-      updateScene(0);
-    }
+    startIntroExperience();
+    return;
+  }
+
+  if (tabId === 'tab-vault') {
+    updateVaultRelic('nature');
+    updateVaultRelic('numbers');
+    updateVaultRelic('words');
   }
 
   document.querySelectorAll('.view-panel').forEach(panel => {
@@ -779,8 +801,8 @@ function updateScene(idx, save = true) {
   const scene2Theater = document.getElementById('scene2TeamsTheater');
   const scene4Theater = document.getElementById('scene4MissionsTheater');
 
-  if (idx === 1) {
-    // Show Scene 2 (3 Flashcards presentation & assignment view - exactly as it was)
+  if (idx === 0) {
+    // Show Equipas da Turma (3 Flashcards presentation & assignment view)
     if (defaultTheater) {
       defaultTheater.classList.add('hidden');
       defaultTheater.style.display = 'none';
@@ -793,8 +815,8 @@ function updateScene(idx, save = true) {
       scene2Theater.classList.remove('hidden');
       scene2Theater.style.display = 'flex';
     }
-  } else if (idx === 3) {
-    // Show Scene 4 (The new screen immediately following Scene 3 - Missions Hub)
+  } else {
+    // Show Missions Hub
     if (defaultTheater) {
       defaultTheater.classList.add('hidden');
       defaultTheater.style.display = 'none';
@@ -808,28 +830,6 @@ function updateScene(idx, save = true) {
       scene4Theater.style.display = 'flex';
     }
     updateMissionsHubUI();
-  } else {
-    // Show standard theater: Scene 1 (Chamamento) or Scene 3 (Discos Secretos - exactly as it was)
-    if (scene2Theater) {
-      scene2Theater.classList.add('hidden');
-      scene2Theater.style.display = 'none';
-    }
-    if (scene4Theater) {
-      scene4Theater.classList.add('hidden');
-      scene4Theater.style.display = 'none';
-    }
-    if (defaultTheater) {
-      defaultTheater.classList.remove('hidden');
-      defaultTheater.style.display = 'grid';
-    }
-
-    const imgElem = document.getElementById('sceneImage');
-    const tagElem = document.getElementById('sceneTag');
-    const textElem = document.getElementById('sceneSubtitle');
-
-    if (imgElem) imgElem.src = scene.image;
-    if (tagElem) tagElem.textContent = scene.tag;
-    if (textElem) textElem.textContent = `"${scene.text}"`;
   }
 
   const prevBtn = document.getElementById('btnPrevScene');
@@ -838,13 +838,10 @@ function updateScene(idx, save = true) {
   if (prevBtn) prevBtn.disabled = (idx === 0);
   if (nextBtn) {
     if (idx === 0) {
-      nextBtn.textContent = "Continuar (Cena 2) ›";
-    } else if (idx === 1) {
-      nextBtn.textContent = "Continuar (Cena 3) ›";
-    } else if (idx === 2) {
-      nextBtn.textContent = "Continuar para as Missões (Cena 4) ›";
-    } else if (idx === 3) {
-      nextBtn.textContent = "🔐 Ir para o Cofre Final ›";
+      nextBtn.classList.remove('vault-locked');
+      nextBtn.textContent = "Continuar para as Missões ›";
+    } else {
+      updateVaultLockState();
     }
   }
 
@@ -863,7 +860,7 @@ function updateScene(idx, save = true) {
   // Sincronizar botões do menu superior
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const btnTab = btn.getAttribute('data-tab');
-    if (idx === 3) {
+    if (idx === 1) {
       btn.classList.toggle('active', btnTab === 'tab-missions');
     } else {
       btn.classList.toggle('active', btnTab === 'tab-story');
@@ -1297,7 +1294,9 @@ function getGroupCap(group) {
 function updateRollupUI(group) {
   const cap = getGroupCap(group);
   const cardIds = getGroupCardIds(group);
-  const curStep = currentRollupStep[group] || 1;
+  const rawStep = currentRollupStep[group] || 1;
+  const curStep = Math.max(1, Math.min(rawStep, cardIds.length));
+  currentRollupStep[group] = curStep;
   const en = (gameState.enigmas && gameState.enigmas[group]) || [false, false, false];
   const step2Unlocked = !!en[0];
   const step3Unlocked = !!en[1];
@@ -1350,6 +1349,12 @@ function updateRollupUI(group) {
     btnNext1.innerHTML = '<span>Guardar e Avançar ›</span>';
   }
 
+  if (group === 'words') {
+    updateWordsMemoryBoxes();
+  } else if (group === 'nature') {
+    updateNatureGroupCards();
+  }
+
   const btnNext2 = document.getElementById(`btnNext${cap}2`);
   if (btnNext2) {
     btnNext2.disabled = false;
@@ -1364,6 +1369,20 @@ function updateRollupUI(group) {
 // ----------------------------------------------------
 // PERSISTÊNCIA DAS RESPOSTAS DOS ENIGMAS NO JSON
 // ----------------------------------------------------
+function toggleNumberShape(btn) {
+  if (!btn) return;
+  btn.classList.toggle('selected');
+  saveCurrentGameState(true, false);
+}
+window.toggleNumberShape = toggleNumberShape;
+
+function saveScrollDiscovery(groupKey, immediate = false) {
+  collectEnigmaInputs(groupKey);
+  updateVaultRelic(groupKey);
+  saveCurrentGameState(true, immediate);
+}
+window.saveScrollDiscovery = saveScrollDiscovery;
+
 function collectAllEnigmaInputs() {
   if (!isServerStateLoaded) return;
   if (!sharedGameState.respostas_enigmas) {
@@ -1391,33 +1410,29 @@ function collectEnigmaInputs(group, step) {
   }
 
   const grpData = sharedGameState.respostas_enigmas[group];
+  const cap = getGroupCap(group);
+  const scrollInp = document.getElementById(`scrollAns${cap}`);
+  if (scrollInp && scrollInp.value.trim() !== '') {
+    grpData.scrollDigit = scrollInp.value.trim();
+  }
 
   if (group === 'words') {
     if (!step || step === 1) {
-      const el1 = document.getElementById('inputWords1_1');
-      const el2 = document.getElementById('inputWords1_2');
-      if (el1 || el2) {
-        if (!grpData.step1) grpData.step1 = {};
-        if (el1 && el1.value.trim() !== '') {
-          grpData.step1.inputWords1_1 = el1.value.trim().toUpperCase();
-        }
-        if (el2 && el2.value.trim() !== '') {
-          grpData.step1.inputWords1_2 = el2.value.trim().toUpperCase();
-        }
-      }
+      if (!grpData.step1) grpData.step1 = {};
+      const marked = [];
+      document.querySelectorAll('#wordsPoemQuote .clickable-poem-word.marked').forEach(sp => {
+        marked.push(sp.dataset.wordIdx);
+      });
+      grpData.step1.markedWords = marked;
     }
     if (!step || step === 2) {
-      const el1 = document.getElementById('inputWords2_1');
-      const el2 = document.getElementById('inputWords2_2');
-      if (el1 || el2) {
-        if (!grpData.step2) grpData.step2 = {};
-        if (el1 && el1.value.trim() !== '') {
-          grpData.step2.inputWords2_1 = el1.value.trim().toUpperCase();
+      if (!grpData.step2) grpData.step2 = {};
+      grpData.step2.usedWords = Array.from(usedMemoryWords);
+      document.querySelectorAll('#crosswordGridWords input.cw-input:not(.given)').forEach(inp => {
+        if (inp.id && inp.value.trim() !== '') {
+          grpData.step2[inp.id] = inp.value.trim().toUpperCase();
         }
-        if (el2 && el2.value.trim() !== '') {
-          grpData.step2.inputWords2_2 = el2.value.trim().toUpperCase();
-        }
-      }
+      });
     }
     if (!step || step === 3) {
       const el3 = document.getElementById('inputWords3');
@@ -1428,24 +1443,27 @@ function collectEnigmaInputs(group, step) {
     }
   } else if (group === 'numbers') {
     if (!step || step === 1) {
-      if (!grpData.step1) grpData.step1 = {};
-      for (let i = 1; i <= 6; i++) {
-        const inp = document.getElementById(`numAns1_${i}`);
-        if (inp && inp.value.trim() !== '') {
-          grpData.step1[`numAns1_${i}`] = inp.value.trim();
-        }
+      const inp = document.getElementById('numAns1_1');
+      if (inp && inp.value.trim() !== '') {
+        if (!grpData.step1) grpData.step1 = {};
+        grpData.step1.numAns1_1 = inp.value.trim();
       }
     }
     if (!step || step === 2) {
-      const el = document.querySelector('#tokensIntruderContainer button.eliminated');
-      if (el) {
-        if (!grpData.step2) grpData.step2 = {};
-        grpData.step2.intruder = parseInt(el.textContent.trim(), 10) || el.textContent.trim();
+      if (!grpData.step2) grpData.step2 = {};
+      const inp = document.getElementById('numAns2_sum');
+      if (inp && inp.value.trim() !== '') {
+        grpData.step2.numAns2_sum = inp.value.trim();
       }
+      const selectedShapes = [];
+      document.querySelectorAll('#numShapesBoard .shape-piece-btn').forEach((btn, idx) => {
+        if (btn.classList.contains('selected')) selectedShapes.push(idx);
+      });
+      grpData.step2.selectedShapes = selectedShapes;
     }
     if (!step || step === 3) {
       if (!grpData.step3) grpData.step3 = {};
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 4; i <= 5; i++) {
         const inp = document.getElementById(`numPos${i}`);
         if (inp && inp.value.trim() !== '') {
           grpData.step3[`numPos${i}`] = inp.value.trim();
@@ -1455,32 +1473,27 @@ function collectEnigmaInputs(group, step) {
   } else if (group === 'nature') {
     if (!step || step === 1) {
       if (!grpData.step1) grpData.step1 = {};
-      ['stage_evap', 'stage_cond', 'stage_prec', 'stage_esco'].forEach(id => {
-        const sel = document.getElementById(id);
-        if (sel && sel.value) {
-          grpData.step1[id] = sel.value;
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`natGroup${i}`);
+        if (el && el.value.trim() !== '') {
+          grpData.step1[`natGroup${i}`] = el.value.trim();
         }
-      });
+      }
+      const animalGroups = { group1: [], group2: [], group3: [], group4: [] };
+      for (let i = 1; i <= 4; i++) {
+        document.querySelectorAll(`#natDropItems${i} .animal-card-item`).forEach(card => {
+          if (card.dataset.animalId) animalGroups[`group${i}`].push(card.dataset.animalId);
+        });
+      }
+      grpData.step1.animalGroups = animalGroups;
     }
     if (!step || step === 2) {
-      const el1 = document.getElementById('inputNat2_1');
-      const el2 = document.getElementById('inputNat2_2');
-      if (el1 || el2) {
-        if (!grpData.step2) grpData.step2 = {};
-        if (el1 && el1.value.trim() !== '') {
-          grpData.step2.inputNat2_1 = el1.value.trim().toUpperCase();
-        }
-        if (el2 && el2.value.trim() !== '') {
-          grpData.step2.inputNat2_2 = el2.value.trim().toUpperCase();
-        }
-      }
+      if (!grpData.step2) grpData.step2 = {};
+      grpData.step2.excludedGroups = Array.from(excludedNatureGroups);
     }
     if (!step || step === 3) {
-      const el3 = document.getElementById('inputNature3');
-      if (el3 && el3.value.trim() !== '') {
-        if (!grpData.step3) grpData.step3 = {};
-        grpData.step3.inputNature3 = el3.value.trim().toUpperCase();
-      }
+      if (!grpData.step3) grpData.step3 = {};
+      grpData.step3.selectedAnimals = [...selectedNatureEnigma3];
     }
   }
 }
@@ -1495,81 +1508,79 @@ function restoreEnigmaInputs(group, step) {
   const resp = sharedGameState?.respostas_enigmas?.[group];
   if (!resp) return;
 
+  const cap = getGroupCap(group);
+  const scrollInp = document.getElementById(`scrollAns${cap}`);
+  if (scrollInp && resp.scrollDigit !== undefined && resp.scrollDigit !== '' && document.activeElement !== scrollInp) {
+    scrollInp.value = resp.scrollDigit;
+  }
+
+  const setIfIdle = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined && val !== '' && document.activeElement !== el) {
+      el.value = val;
+    }
+  };
+
   if (group === 'words') {
-    if ((!step || step === 1) && resp.step1) {
-      const i1 = document.getElementById('inputWords1_1');
-      const i2 = document.getElementById('inputWords1_2');
-      if (i1 && resp.step1.inputWords1_1 !== undefined && resp.step1.inputWords1_1 !== '' && document.activeElement !== i1) {
-        i1.value = resp.step1.inputWords1_1;
-      }
-      if (i2 && resp.step1.inputWords1_2 !== undefined && resp.step1.inputWords1_2 !== '' && document.activeElement !== i2) {
-        i2.value = resp.step1.inputWords1_2;
-      }
-    }
-    if ((!step || step === 2) && resp.step2) {
-      const i1 = document.getElementById('inputWords2_1');
-      const i2 = document.getElementById('inputWords2_2');
-      if (i1 && resp.step2.inputWords2_1 !== undefined && resp.step2.inputWords2_1 !== '' && document.activeElement !== i1) {
-        i1.value = resp.step2.inputWords2_1;
-      }
-      if (i2 && resp.step2.inputWords2_2 !== undefined && resp.step2.inputWords2_2 !== '' && document.activeElement !== i2) {
-        i2.value = resp.step2.inputWords2_2;
-      }
-    }
-    if ((!step || step === 3) && resp.step3) {
-      const i3 = document.getElementById('inputWords3');
-      if (i3 && resp.step3.inputWords3 !== undefined && resp.step3.inputWords3 !== '' && document.activeElement !== i3) {
-        i3.value = resp.step3.inputWords3;
-      }
-    }
-  } else if (group === 'numbers') {
-    if ((!step || step === 1) && resp.step1) {
-      for (let i = 1; i <= 6; i++) {
-        const inp = document.getElementById(`numAns1_${i}`);
-        const val = resp.step1[`numAns1_${i}`];
-        if (inp && val !== undefined && val !== '' && document.activeElement !== inp) {
-          inp.value = val;
-        }
-      }
-    }
-    if ((!step || step === 2) && resp.step2) {
-      if (resp.step2.intruder !== undefined && resp.step2.intruder !== null) {
-        selectNumberIntruder(resp.step2.intruder, false);
-      }
-    }
-    if ((!step || step === 3) && resp.step3) {
-      for (let i = 1; i <= 5; i++) {
-        const inp = document.getElementById(`numPos${i}`);
-        const val = resp.step3[`numPos${i}`];
-        if (inp && val !== undefined && val !== '' && document.activeElement !== inp) {
-          inp.value = val;
-        }
-      }
-    }
-  } else if (group === 'nature') {
-    if ((!step || step === 1) && resp.step1) {
-      ['stage_evap', 'stage_cond', 'stage_prec', 'stage_esco'].forEach(id => {
-        const sel = document.getElementById(id);
-        const val = resp.step1[id];
-        if (sel && val !== undefined && val !== '' && document.activeElement !== sel) {
-          sel.value = val;
-        }
+    if ((!step || step === 1) && resp.step1 && Array.isArray(resp.step1.markedWords)) {
+      initClickablePoemWords();
+      const setMarked = new Set(resp.step1.markedWords.map(String));
+      document.querySelectorAll('#wordsPoemQuote .clickable-poem-word').forEach(sp => {
+        sp.classList.toggle('marked', setMarked.has(sp.dataset.wordIdx));
       });
     }
     if ((!step || step === 2) && resp.step2) {
-      const i1 = document.getElementById('inputNat2_1');
-      const i2 = document.getElementById('inputNat2_2');
-      if (i1 && resp.step2.inputNat2_1 !== undefined && resp.step2.inputNat2_1 !== '' && document.activeElement !== i1) {
-        i1.value = resp.step2.inputNat2_1;
+      if (Array.isArray(resp.step2.usedWords)) {
+        usedMemoryWords.clear();
+        resp.step2.usedWords.forEach(w => usedMemoryWords.add(String(w)));
       }
-      if (i2 && resp.step2.inputNat2_2 !== undefined && resp.step2.inputNat2_2 !== '' && document.activeElement !== i2) {
-        i2.value = resp.step2.inputNat2_2;
+      Object.keys(resp.step2).forEach(id => {
+        if (id !== 'usedWords') setIfIdle(id, resp.step2[id]);
+      });
+    }
+    if ((!step || step === 3) && resp.step3) {
+      setIfIdle('inputWords3', resp.step3.inputWords3);
+    }
+    updateWordsMemoryBoxes();
+  } else if (group === 'numbers') {
+    if ((!step || step === 1) && resp.step1) {
+      setIfIdle('numAns1_1', resp.step1.numAns1_1);
+    }
+    if ((!step || step === 2) && resp.step2) {
+      setIfIdle('numAns2_sum', resp.step2.numAns2_sum);
+      if (Array.isArray(resp.step2.selectedShapes)) {
+        const setSel = new Set(resp.step2.selectedShapes);
+        document.querySelectorAll('#numShapesBoard .shape-piece-btn').forEach((btn, idx) => {
+          btn.classList.toggle('selected', setSel.has(idx));
+        });
       }
     }
     if ((!step || step === 3) && resp.step3) {
-      const i3 = document.getElementById('inputNature3');
-      if (i3 && resp.step3.inputNature3 !== undefined && resp.step3.inputNature3 !== '' && document.activeElement !== i3) {
-        i3.value = resp.step3.inputNature3;
+      setIfIdle('numPos4', resp.step3.numPos4);
+      setIfIdle('numPos5', resp.step3.numPos5);
+    }
+  } else if (group === 'nature') {
+    if ((!step || step === 1) && resp.step1) {
+      for (let i = 1; i <= 4; i++) setIfIdle(`natGroup${i}`, resp.step1[`natGroup${i}`]);
+      if (resp.step1.animalGroups) {
+        restoreAnimalGroups(resp.step1.animalGroups);
+      }
+    }
+    if ((!step || step === 2) && resp.step2) {
+      if (Array.isArray(resp.step2.excludedGroups)) {
+        excludedNatureGroups.clear();
+        resp.step2.excludedGroups.forEach(g => excludedNatureGroups.add(String(g)));
+      }
+    }
+    updateNatureGroupCards();
+    if ((!step || step === 3) && resp.step3) {
+      if (Array.isArray(resp.step3.selectedAnimals)) {
+        selectedNatureEnigma3 = [
+          resp.step3.selectedAnimals[0] || null,
+          resp.step3.selectedAnimals[1] || null,
+          resp.step3.selectedAnimals[2] || null
+        ];
+        renderNatureAnimalSlots();
       }
     }
   }
@@ -1583,40 +1594,35 @@ function checkInputsFilled(group, step) {
 
   if (group === 'words') {
     if (step === 1) {
-      const i1 = document.getElementById('inputWords1_1');
-      const i2 = document.getElementById('inputWords1_2');
-      if (!i1 || !i1.value.trim()) missing.push(i1);
-      if (!i2 || !i2.value.trim()) missing.push(i2);
+      const markedCount = document.querySelectorAll('#wordsPoemQuote .clickable-poem-word.marked').length;
+      if (markedCount === 0) {
+        const q = document.getElementById('wordsPoemQuote');
+        if (q) missing.push(q);
+      }
     } else if (step === 2) {
-      const i1 = document.getElementById('inputWords2_1');
-      const i2 = document.getElementById('inputWords2_2');
-      if (!i1 || !i1.value.trim()) missing.push(i1);
-      if (!i2 || !i2.value.trim()) missing.push(i2);
+      document.querySelectorAll('#crosswordGridWords input.cw-input:not(.given)').forEach(inp => {
+        if (!inp.value.trim()) missing.push(inp);
+      });
     }
   } else if (group === 'numbers') {
     if (step === 1) {
-      for (let i = 1; i <= 6; i++) {
-        const inp = document.getElementById(`numAns1_${i}`);
-        if (!inp || inp.value.trim() === '') missing.push(inp);
-      }
+      const inp = document.getElementById('numAns1_1');
+      if (!inp || inp.value.trim() === '') missing.push(inp);
     } else if (step === 2) {
-      const eliminated = document.querySelector('#tokensIntruderContainer button.eliminated');
-      if (!eliminated) {
-        const container = document.getElementById('tokensIntruderContainer');
-        if (container) missing.push(container);
-      }
+      const inp = document.getElementById('numAns2_sum');
+      if (!inp || inp.value.trim() === '') missing.push(inp);
     }
   } else if (group === 'nature') {
     if (step === 1) {
-      ['stage_evap', 'stage_cond', 'stage_prec', 'stage_esco'].forEach(id => {
-        const sel = document.getElementById(id);
-        if (!sel || !sel.value) missing.push(sel);
-      });
+      for (let i = 1; i <= 4; i++) {
+        const inp = document.getElementById(`natGroup${i}`);
+        if (!inp || !inp.value.trim()) missing.push(inp);
+      }
     } else if (step === 2) {
-      const i1 = document.getElementById('inputNat2_1');
-      const i2 = document.getElementById('inputNat2_2');
-      if (!i1 || !i1.value.trim()) missing.push(i1);
-      if (!i2 || !i2.value.trim()) missing.push(i2);
+      if (excludedNatureGroups.size === 0) {
+        const container = document.getElementById('natEnigma2Groups');
+        if (container) missing.push(container);
+      }
     }
   }
 
@@ -1648,10 +1654,16 @@ function rollupNext(group, fromStep) {
   if (missing.length > 0) {
     playSound('error');
     highlightMissingInputs(missing);
-    if (group === 'numbers' && fromStep === 2) {
-      showToast('⚠️ Escolham o número que desejam eliminar antes de guardar e avançar!');
+    if (group === 'words' && fromStep === 1) {
+      showToast('⚠️ Assinalem pelo menos uma palavra no texto antes de guardar e avançar!');
+    } else if (group === 'words' && fromStep === 2) {
+      showToast('⚠️ Preencham toda a grelha do Enigma 2 antes de guardar e avançar!');
+    } else if (group === 'numbers' && fromStep === 2) {
+      showToast('⚠️ Escrevam a soma das peças no Enigma 2 antes de guardar e avançar!');
     } else if (group === 'nature' && fromStep === 1) {
-      showToast('⚠️ Atribuam uma posição (1.º a 4.º) a todas as 4 etapas da água antes de guardar e avançar!');
+      showToast('⚠️ Preencham os nomes dos grupos no Enigma 1 antes de guardar e avançar!');
+    } else if (group === 'nature' && fromStep === 2) {
+      showToast('⚠️ Cliquem no cartão do grupo que querem riscar/deixar de fora antes de avançar!');
     } else {
       showToast(`⚠️ Preencham todos os campos do Enigma ${fromStep} antes de guardar e avançar (mesmo que tenham dúvidas, coloquem uma hipótese para testar depois no disco)!`);
     }
@@ -1800,8 +1812,402 @@ function restoreEnigmasUI() {
   updateRollupUI('nature');
 }
 
+// --- Interactive Crossword Grid (Palavras: P O E M A S in column 8) ---
+function initClickablePoemWords() {
+  const quoteEl = document.getElementById('wordsPoemQuote');
+  if (!quoteEl || quoteEl.dataset.initialized) return;
+  const rawText = quoteEl.textContent.trim();
+  const tokens = rawText.split(/(\s+)/);
+  quoteEl.innerHTML = '';
+  let wordIdx = 0;
+  tokens.forEach(tok => {
+    if (/^\s+$/.test(tok)) {
+      quoteEl.appendChild(document.createTextNode(tok));
+    } else if (tok) {
+      const span = document.createElement('span');
+      span.className = 'clickable-poem-word';
+      span.dataset.wordIdx = String(wordIdx++);
+      span.textContent = tok;
+      span.onclick = () => {
+        span.classList.toggle('marked');
+      };
+      quoteEl.appendChild(span);
+    }
+  });
+  quoteEl.dataset.initialized = 'true';
+}
+
+const usedMemoryWords = new Set();
+
+function updateWordsMemoryBoxes() {
+  const mem1 = document.getElementById('wordsMemoryStep1');
+  if (mem1) {
+    const marked = Array.from(document.querySelectorAll('#wordsPoemQuote .clickable-poem-word.marked'))
+      .map(el => ({
+        idx: el.dataset.wordIdx,
+        text: el.textContent.replace(/[.,“”"]/g, '').trim()
+      }))
+      .filter(item => item.text);
+    if (marked.length > 0) {
+      mem1.innerHTML = `<span class="step-memory-title">📌 Palavras assinaladas no Enigma 1 <small style="font-weight:400; color:#94a3b8;">(clica para riscar as já usadas)</small>:</span><div class="memory-chips"></div>`;
+      const chipsWrap = mem1.querySelector('.memory-chips');
+      marked.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'memory-chip';
+        if (usedMemoryWords.has(item.idx)) chip.classList.add('used');
+        chip.textContent = item.text;
+        chip.onclick = () => {
+          const isUsed = chip.classList.toggle('used');
+          if (isUsed) usedMemoryWords.add(item.idx);
+          else usedMemoryWords.delete(item.idx);
+          saveCurrentGameState(true, false);
+        };
+        chipsWrap.appendChild(chip);
+      });
+    } else {
+      mem1.innerHTML = `<span class="step-memory-title">📌 Palavras assinaladas no Enigma 1:</span><small style="color:#94a3b8;">Nenhuma palavra assinalada ainda.</small>`;
+    }
+  }
+
+  const mem2 = document.getElementById('wordsMemoryStep2');
+  const grid = document.getElementById('crosswordGridWords');
+  if (mem2 && grid) {
+    const roGrid = document.createElement('div');
+    roGrid.className = 'cw-readonly-grid';
+    grid.querySelectorAll('.cw-grid-row').forEach(row => {
+      const roRow = document.createElement('div');
+      roRow.className = 'cw-grid-row';
+      Array.from(row.children).forEach(cell => {
+        if (cell.classList.contains('cw-spacer')) {
+          const sp = document.createElement('span');
+          sp.className = 'cw-readonly-spacer';
+          roRow.appendChild(sp);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'cw-readonly-cell';
+          if (cell.classList.contains('highlight-window')) span.classList.add('highlight-window');
+          span.textContent = (cell.value || '').toUpperCase();
+          roRow.appendChild(span);
+        }
+      });
+      roGrid.appendChild(roRow);
+    });
+    mem2.innerHTML = '<span class="step-memory-title">📌 Grelha preenchida no Enigma 2 (coluna destacada a dourado):</span>';
+    mem2.appendChild(roGrid);
+  }
+}
+
+function buildWordsCrossword() {
+  initClickablePoemWords();
+  const container = document.getElementById('crosswordGridWords');
+  if (!container) return;
+  container.innerHTML = '';
+
+  // 6 rows aligned so col 8 forms P-O-E-M-A-S vertically
+  const rows = [
+    { start: 8, len: 5, given: { 11: 'M' } },                       // 1 - POEMA (M)
+    { start: 5, len: 6, given: { 5: 'E', 10: 'A' } },               // 2 - ESCOLA (E, A)
+    { start: 7, len: 10, given: { 9: 'S', 12: 'B', 16: 'A' } },     // 3 - DESCOBERTA (S, B, A)
+    { start: 7, len: 6, given: { 10: 'G' } },                       // 4 - AMIGOS (G)
+    { start: 8, len: 7, given: { 11: 'N' } },                       // 5 - ATENÇÃO (primeiro A na col 8; N)
+    { start: 6, len: 9, given: { 7: 'I', 13: 'A' } }                // 6 - HISTÓRIAS (primeiro S na col 8; primeiro I na col 7, A na col 13)
+  ];
+  const TOTAL_COLS = 17;
+  const WINDOW_COL = 8;
+
+  rows.forEach((rowCfg, rIdx) => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'cw-grid-row';
+    for (let c = 0; c < TOTAL_COLS; c++) {
+      if (c < rowCfg.start || c >= rowCfg.start + rowCfg.len) {
+        const sp = document.createElement('span');
+        sp.className = 'cw-spacer';
+        rowEl.appendChild(sp);
+      } else {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 1;
+        inp.autocomplete = 'off';
+        inp.id = `cw_${rIdx}_${c}`;
+        inp.className = 'cw-input';
+        if (c === WINDOW_COL) inp.classList.add('highlight-window');
+        if (rowCfg.given[c]) {
+          inp.value = rowCfg.given[c];
+          inp.readOnly = true;
+          inp.classList.add('given');
+        } else {
+          inp.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase();
+            if (e.target.value.length === 1) {
+              // Move focus to next editable cell in same row
+              for (let nc = c + 1; nc < rowCfg.start + rowCfg.len; nc++) {
+                const next = document.getElementById(`cw_${rIdx}_${nc}`);
+                if (next && !next.readOnly) {
+                  next.focus();
+                  break;
+                }
+              }
+            }
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value) {
+              for (let pc = c - 1; pc >= rowCfg.start; pc--) {
+                const prev = document.getElementById(`cw_${rIdx}_${pc}`);
+                if (prev && !prev.readOnly) {
+                  prev.focus();
+                  break;
+                }
+              }
+            }
+          });
+        }
+        rowEl.appendChild(inp);
+      }
+    }
+    container.appendChild(rowEl);
+  });
+}
+
+// --- Animal Cards Drag & Drop (Natureza Enigma 1) ---
+const ANIMAL_CARD_IDS = [
+  'golfinho', 'galinha', 'cavalo_marinho', 'polvo',
+  'baleia', 'pinguim', 'peixe_voador', 'sapo',
+  'cavalo', 'avestruz', 'tubarao', 'tartaruga',
+  'elefante', 'flamingo', 'enguia', 'borboleta',
+  'morcego', 'pelicano', 'raia', 'aranha'
+];
+let selectedAnimalCardId = null;
+
+const excludedNatureGroups = new Set();
+let selectedNatureEnigma3 = [null, null, null];
+
+function renderNatureAnimalSlots() {
+  for (let i = 0; i < 3; i++) {
+    const prev = document.getElementById(`natSlotPreview${i}`);
+    if (!prev) continue;
+    const id = selectedNatureEnigma3[i];
+    if (id && ANIMAL_CARD_IDS.includes(id)) {
+      prev.innerHTML = `<img src="assets/cartoes/animais/${id}.png" alt="${id}">`;
+    } else {
+      prev.textContent = '?';
+    }
+  }
+  document.querySelectorAll('#natureMemoryStep2 .nat-pick-thumb').forEach(btn => {
+    btn.classList.toggle('picked', selectedNatureEnigma3.includes(btn.dataset.animalId));
+  });
+}
+
+function selectNatureAnimalForEnigma3(id) {
+  const existingIdx = selectedNatureEnigma3.indexOf(id);
+  if (existingIdx !== -1) {
+    selectedNatureEnigma3[existingIdx] = null;
+  } else {
+    const emptyIdx = selectedNatureEnigma3.indexOf(null);
+    if (emptyIdx !== -1) {
+      selectedNatureEnigma3[emptyIdx] = id;
+    } else {
+      selectedNatureEnigma3[2] = id;
+    }
+  }
+  renderNatureAnimalSlots();
+  saveCurrentGameState(true, false);
+}
+
+function clearNatureAnimalSlot(idx) {
+  selectedNatureEnigma3[idx] = null;
+  renderNatureAnimalSlots();
+  saveCurrentGameState(true, false);
+}
+window.clearNatureAnimalSlot = clearNatureAnimalSlot;
+
+function updateNatureGroupCards() {
+  const groupsData = [1, 2, 3, 4].map(i => {
+    const name = (document.getElementById(`natGroup${i}`)?.value || '').trim() || `Grupo ${i}`;
+    const animals = Array.from(document.querySelectorAll(`#natDropItems${i} .animal-card-item`))
+      .map(c => c.dataset.animalId)
+      .filter(Boolean);
+    return { key: `group${i}`, name, animals };
+  });
+
+  const container = document.getElementById('natEnigma2Groups');
+  if (container) {
+    container.innerHTML = '';
+    groupsData.forEach(g => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'nat-group-choice-card';
+      const isExcl = excludedNatureGroups.has(g.key);
+      if (isExcl) card.classList.add('eliminated-group');
+
+      const title = document.createElement('div');
+      title.className = 'choice-title';
+      title.innerHTML = `<span>${g.name}</span><small>${isExcl ? '✖ Riscado' : `${g.animals.length} cartões`}</small>`;
+      card.appendChild(title);
+
+      const thumbs = document.createElement('div');
+      thumbs.className = 'choice-thumbs';
+      g.animals.forEach(id => {
+        const img = document.createElement('img');
+        img.src = `assets/cartoes/animais/${id}.png`;
+        img.alt = id;
+        thumbs.appendChild(img);
+      });
+      card.appendChild(thumbs);
+
+      card.onclick = () => {
+        if (excludedNatureGroups.has(g.key)) excludedNatureGroups.delete(g.key);
+        else excludedNatureGroups.add(g.key);
+        updateNatureGroupCards();
+        saveCurrentGameState(true, false);
+      };
+      container.appendChild(card);
+    });
+  }
+
+  const mem3 = document.getElementById('natureMemoryStep2');
+  if (mem3) {
+    const remaining = groupsData.filter(g => !excludedNatureGroups.has(g.key));
+    mem3.innerHTML = '<span class="step-memory-title">📌 Grupos restantes (clica na imagem de um animal para o selecionar por ordem):</span>';
+    const grid = document.createElement('div');
+    grid.className = 'nat-groups-select-grid';
+    remaining.forEach(g => {
+      const box = document.createElement('div');
+      box.className = 'nat-group-choice-card';
+      box.style.cursor = 'default';
+      const title = document.createElement('div');
+      title.className = 'choice-title';
+      title.innerHTML = `<span>${g.name}</span><small>${g.animals.length} cartões</small>`;
+      box.appendChild(title);
+      const thumbs = document.createElement('div');
+      thumbs.className = 'choice-thumbs';
+      g.animals.forEach(id => {
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'nat-pick-thumb';
+        pickBtn.dataset.animalId = id;
+        if (selectedNatureEnigma3.includes(id)) pickBtn.classList.add('picked');
+        const img = document.createElement('img');
+        img.src = `assets/cartoes/animais/${id}.png`;
+        img.alt = id;
+        pickBtn.appendChild(img);
+        pickBtn.onclick = () => selectNatureAnimalForEnigma3(id);
+        thumbs.appendChild(pickBtn);
+      });
+      box.appendChild(thumbs);
+      grid.appendChild(box);
+    });
+    mem3.appendChild(grid);
+    renderNatureAnimalSlots();
+  }
+}
+
+function moveAnimalCardTo(animalId, targetGroup) {
+  const card = document.querySelector(`.animal-card-item[data-animal-id="${animalId}"]`);
+  if (!card) return;
+  let dest = null;
+  if (targetGroup === 'pool') {
+    dest = document.getElementById('animalDeckPool');
+  } else {
+    const num = targetGroup.replace('group', '');
+    dest = document.getElementById(`natDropItems${num}`);
+  }
+  if (dest) {
+    dest.appendChild(card);
+    card.classList.remove('selected-card');
+    selectedAnimalCardId = null;
+  }
+}
+
+function restoreAnimalGroups(animalGroups) {
+  const pool = document.getElementById('animalDeckPool');
+  if (!pool) return;
+  document.querySelectorAll('.animal-card-item').forEach(c => pool.appendChild(c));
+  ['group1', 'group2', 'group3', 'group4'].forEach(gKey => {
+    const ids = animalGroups[gKey];
+    if (Array.isArray(ids)) {
+      ids.forEach(id => moveAnimalCardTo(id, gKey));
+    }
+  });
+}
+
+function buildAnimalSortingCards() {
+  const pool = document.getElementById('animalDeckPool');
+  if (!pool) return;
+  pool.innerHTML = '';
+
+  ANIMAL_CARD_IDS.forEach(id => {
+    const card = document.createElement('div');
+    card.className = 'animal-card-item';
+    card.draggable = true;
+    card.dataset.animalId = id;
+    card.title = id.replace('_', ' ');
+
+    const img = document.createElement('img');
+    img.src = `assets/cartoes/animais/${id}.png`;
+    img.alt = id.replace('_', ' ');
+    card.appendChild(img);
+
+    card.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', id);
+      selectedAnimalCardId = id;
+    });
+
+    card.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (selectedAnimalCardId === id) {
+        card.classList.remove('selected-card');
+        selectedAnimalCardId = null;
+      } else {
+        document.querySelectorAll('.animal-card-item.selected-card').forEach(c => c.classList.remove('selected-card'));
+        card.classList.add('selected-card');
+        selectedAnimalCardId = id;
+      }
+    });
+
+    pool.appendChild(card);
+  });
+
+  const zones = [pool, ...[1, 2, 3, 4].map(n => document.getElementById(`natDropZone${n}`))];
+  zones.forEach(zone => {
+    if (!zone) return;
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('drag-over');
+    });
+    zone.addEventListener('dragleave', () => {
+      zone.classList.remove('drag-over');
+    });
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain') || selectedAnimalCardId;
+      if (id && zone.dataset.group) {
+        moveAnimalCardTo(id, zone.dataset.group);
+        saveCurrentGameState(true, false);
+      }
+    });
+    zone.addEventListener('click', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (selectedAnimalCardId && zone.dataset.group) {
+        moveAnimalCardTo(selectedAnimalCardId, zone.dataset.group);
+        saveCurrentGameState(true, false);
+      }
+    });
+  });
+}
+
 // --- Build Cylinder Tumblers ---
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+function renderDialContent(groupKey, dialElem, val) {
+  if (!dialElem) return;
+  if (groupKey === 'nature') {
+    const safeId = ANIMAL_CARD_IDS.includes(val) ? val : ANIMAL_CARD_IDS[0];
+    dialElem.innerHTML = `<img src="assets/cartoes/animais/${safeId}.png" alt="${safeId}" class="dial-animal-img">`;
+  } else {
+    dialElem.textContent = val;
+  }
+}
 
 function buildTumbler(groupKey, containerId) {
   const container = document.getElementById(containerId);
@@ -1825,7 +2231,7 @@ function buildTumbler(groupKey, containerId) {
     const viewPort = document.createElement('div');
     viewPort.className = 'dial-viewport';
     viewPort.id = `dial_${groupKey}_${i}`;
-    viewPort.textContent = disc.current[i];
+    renderDialContent(groupKey, viewPort, disc.current[i]);
 
     // Down button
     const btnDown = document.createElement('button');
@@ -1844,9 +2250,13 @@ function buildTumbler(groupKey, containerId) {
 function rotateDial(groupKey, dialIndex, direction) {
   playSound('gear');
   const disc = gameState.discs[groupKey];
-  const isLetters = (typeof disc.target[0] === 'string');
 
-  if (isLetters) {
+  if (groupKey === 'nature') {
+    let currIdx = ANIMAL_CARD_IDS.indexOf(disc.current[dialIndex]);
+    if (currIdx === -1) currIdx = 0;
+    currIdx = (currIdx + direction + ANIMAL_CARD_IDS.length) % ANIMAL_CARD_IDS.length;
+    disc.current[dialIndex] = ANIMAL_CARD_IDS[currIdx];
+  } else if (typeof disc.target[0] === 'string') {
     let currIdx = ALPHABET.indexOf(disc.current[dialIndex]);
     if (currIdx === -1) currIdx = 0;
     currIdx = (currIdx + direction + ALPHABET.length) % ALPHABET.length;
@@ -1858,11 +2268,43 @@ function rotateDial(groupKey, dialIndex, direction) {
   }
 
   const dialElem = document.getElementById(`dial_${groupKey}_${dialIndex}`);
-  if (dialElem) {
-    dialElem.textContent = disc.current[dialIndex];
-  }
+  renderDialContent(groupKey, dialElem, disc.current[dialIndex]);
   saveCurrentGameState(true);
 }
+
+function playMysticalVaultUnlockSound() {
+  initAudio();
+  if (!audioCtx) return;
+  try {
+    const now = audioCtx.currentTime;
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 1.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 1.15);
+    });
+  } catch (e) {}
+}
+
+function openVaultReadyModal() {
+  const modal = document.getElementById('vaultReadyModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeVaultReadyModal() {
+  const modal = document.getElementById('vaultReadyModal');
+  if (modal) modal.classList.add('hidden');
+}
+window.openVaultReadyModal = openVaultReadyModal;
+window.closeVaultReadyModal = closeVaultReadyModal;
 
 // --- Test Disc Opening ---
 function testDisc(groupKey) {
@@ -1871,7 +2313,11 @@ function testDisc(groupKey) {
   const isCorrect = disc.current.every((val, idx) => val === disc.target[idx]);
 
   if (isCorrect) {
+    const wasAllUnlocked = !!(gameState.discs.words?.unlocked && gameState.discs.numbers?.unlocked && gameState.discs.nature?.unlocked);
     disc.unlocked = true;
+    if (gameState.enigmas[groupKey]) {
+      gameState.enigmas[groupKey] = [true, true, true];
+    }
     playSound('unlock');
 
     // UI Updates
@@ -1892,12 +2338,21 @@ function testDisc(groupKey) {
       scrollBox.classList.remove('hidden');
     }
 
-    // Update central vault table relic
+    // Update central vault table relic & lock state
     updateVaultRelic(groupKey);
+    updateVaultLockState();
 
     showToast(`✨ Parabéns! O Disco dos Guardiões (${groupKey.toUpperCase()}) foi destrancado com sucesso!`);
     saveCurrentGameState(true);
     updateMissionsHubUI();
+
+    const nowAllUnlocked = !!(gameState.discs.words?.unlocked && gameState.discs.numbers?.unlocked && gameState.discs.nature?.unlocked);
+    if (nowAllUnlocked && !wasAllUnlocked) {
+      playMysticalVaultUnlockSound();
+      setTimeout(() => {
+        openVaultReadyModal();
+      }, 450);
+    }
   } else {
     playSound('error');
     openDiscErrorModal(
@@ -1913,180 +2368,161 @@ function updateVaultRelic(groupKey) {
   if (groupKey === 'words') {
     const relic = document.getElementById('relicWords');
     const txt = document.getElementById('relicTextWords');
+    const val = document.getElementById('scrollAnsWords')?.value?.trim() || sharedGameState?.respostas_enigmas?.words?.scrollDigit || '';
     if (relic) {
       relic.classList.toggle('active', isUnlocked);
       relic.classList.toggle('locked', !isUnlocked);
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = '<strong>Regra Desbloqueada:</strong> Apenas elementos de Vida Serena e Luz sobem para 1 (Sol, Coruja, Broto, Gota); tempestade e rochas a 0.';
+        txt.innerHTML = `Recuperem <strong>POEMAS</strong>, tirem as vogais. Quantas letras ficaram?${val ? `<br><strong>Descoberta do grupo: ${val}</strong>` : ''}`;
       } else {
-        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco das Palavras<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>';
+        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco das Palavras<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
       }
     }
   } else if (groupKey === 'numbers') {
     const relic = document.getElementById('relicNumbers');
     const txt = document.getElementById('relicTextNumbers');
+    const val = document.getElementById('scrollAnsNumbers')?.value?.trim() || sharedGameState?.respostas_enigmas?.numbers?.scrollDigit || '';
     if (relic) {
       relic.classList.toggle('active', isUnlocked);
       relic.classList.toggle('locked', !isUnlocked);
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = '<strong>Regra Desbloqueada:</strong> Exatamente 4 alavancas erguidas (em 1). Estritamente as posições ÍMPARES (1, 3, 5, 7)!';
+        txt.innerHTML = `De 1, 2, 3, 4 e 5, eliminem os pares e os maiores que 2. Que algarismo restou?${val ? `<br><strong>Descoberta do grupo: ${val}</strong>` : ''}`;
       } else {
-        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco dos Números<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>';
+        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco dos Números<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
       }
     }
   } else if (groupKey === 'nature') {
     const relic = document.getElementById('relicNature');
     const txt = document.getElementById('relicTextNature');
+    const val = document.getElementById('scrollAnsNature')?.value?.trim() || sharedGameState?.respostas_enigmas?.nature?.scrollDigit || '';
     if (relic) {
       relic.classList.toggle('active', isUnlocked);
       relic.classList.toggle('locked', !isUnlocked);
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = '<strong>Mapa Desbloqueado:</strong> 1-Sol ☀️, 2-Tempestade 🌧️, 3-Coruja 🦉, 4-Rocha 🪨, 5-Broto 🌿, 6-Vento 🌪️, 7-Gota 💧, 8-Névoa 🌫️.';
+        txt.innerHTML = `No grupo das aves, excluam a que nada debaixo de água. Quantas aves ficam?${val ? `<br><strong>Descoberta do grupo: ${val}</strong>` : ''}`;
       } else {
-        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco da Natureza<br><small>Resolvam os 3 enigmas e abram o disco para libertar o mapa.</small></span>';
+        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco da Natureza<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
       }
     }
   }
 }
 
-// --- Build The 8 Levers Mechanism ---
+// --- Build The 3-Digit Chest Lock ---
 function buildLeversRack() {
-  const rack = document.getElementById('leversRack');
-  if (!rack) return;
-  rack.innerHTML = '';
+  const container = document.getElementById('chestDials');
+  if (!container) return;
+  container.innerHTML = '';
 
-  gameState.leverData.forEach((item, index) => {
-    const cell = document.createElement('div');
-    cell.className = 'lever-cell';
-    cell.id = `lever_cell_${index}`;
+  if (!Array.isArray(gameState.levers) || gameState.levers.length !== 3) {
+    gameState.levers = [0, 0, 0];
+  }
 
-    // Symbol
-    const sym = document.createElement('div');
-    sym.className = 'lever-symbol';
-    sym.textContent = item.sym;
+  for (let i = 0; i < 3; i++) {
+    const col = document.createElement('div');
+    col.className = 'chest-dial-col';
 
-    const symName = document.createElement('div');
-    symName.className = 'lever-symbol-name';
-    symName.textContent = item.name;
+    const btnUp = document.createElement('button');
+    btnUp.type = 'button';
+    btnUp.className = 'chest-dial-btn';
+    btnUp.textContent = '▲';
+    btnUp.onclick = () => toggleLever(i, 1);
 
-    // Track
-    const track = document.createElement('div');
-    track.className = 'lever-track';
+    const val = document.createElement('div');
+    val.className = 'chest-dial-val';
+    val.id = `chest_dial_${i}`;
+    val.textContent = gameState.levers[i];
 
-    const handle = document.createElement('div');
-    handle.className = 'lever-handle';
-    track.appendChild(handle);
+    const btnDown = document.createElement('button');
+    btnDown.type = 'button';
+    btnDown.className = 'chest-dial-btn';
+    btnDown.textContent = '▼';
+    btnDown.onclick = () => toggleLever(i, -1);
 
-    // State Display (0 or 1)
-    const stateDisplay = document.createElement('div');
-    stateDisplay.className = 'lever-state-display';
-    stateDisplay.id = `lever_state_${index}`;
-    stateDisplay.textContent = '0';
-
-    // Number Badge
-    const numBadge = document.createElement('div');
-    numBadge.className = 'lever-num-badge';
-    numBadge.textContent = `N.º ${item.num}`;
-
-    cell.appendChild(sym);
-    cell.appendChild(symName);
-    cell.appendChild(track);
-    cell.appendChild(stateDisplay);
-    cell.appendChild(numBadge);
-
-    // Allow clicking anywhere on the cell or track to toggle
-    cell.onclick = () => toggleLever(index);
-    cell.style.cursor = 'pointer';
-
-    rack.appendChild(cell);
-  });
+    col.appendChild(btnUp);
+    col.appendChild(val);
+    col.appendChild(btnDown);
+    container.appendChild(col);
+  }
 }
 
-function toggleLever(index) {
-  playSound('lever');
-  gameState.levers[index] = gameState.levers[index] === 0 ? 1 : 0;
-  
-  const cell = document.getElementById(`lever_cell_${index}`);
-  const stateDisp = document.getElementById(`lever_state_${index}`);
-  
-  if (gameState.levers[index] === 1) {
-    cell.classList.add('active-1');
-    stateDisp.textContent = '1';
-  } else {
-    cell.classList.remove('active-1');
-    stateDisp.textContent = '0';
+function toggleLever(index, direction = 1) {
+  if (!isVaultAccessUnlocked()) {
+    playSound('error');
+    showToast('🔒 O Cofre Final está trancado até os três grupos descobrirem os 3 enigmas!');
+    return;
   }
+  playSound('gear');
+  gameState.levers[index] = ((gameState.levers[index] || 0) + direction + 10) % 10;
+
+  const disp = document.getElementById(`chest_dial_${index}`);
+  if (disp) disp.textContent = gameState.levers[index];
   saveCurrentGameState(true);
 }
 
 function resetLevers() {
+  if (!isVaultAccessUnlocked()) {
+    playSound('error');
+    showToast('🔒 O Cofre Final está trancado até os três grupos descobrirem os 3 enigmas!');
+    return;
+  }
   playSound('gear');
-  for (let i = 0; i < 8; i++) {
-    gameState.levers[i] = 0;
-    const cell = document.getElementById(`lever_cell_${i}`);
-    const stateDisp = document.getElementById(`lever_state_${i}`);
-    if (cell) cell.classList.remove('active-1');
-    if (stateDisp) stateDisp.textContent = '0';
+  gameState.levers = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    const disp = document.getElementById(`chest_dial_${i}`);
+    if (disp) disp.textContent = '0';
   }
   const feedback = document.getElementById('vaultFeedback');
   if (feedback) feedback.classList.add('hidden');
   saveCurrentGameState(true);
 }
 
-// --- Test Vault 8 Levers ---
+// --- Test Vault 3-Digit Chest ---
 function testVault() {
   initAudio();
   const feedback = document.getElementById('vaultFeedback');
 
-  // Verificar se os 3 discos foram destrancados antes de abrir a Arca
   const allDiscsUnlocked = !!(gameState.discs.words?.unlocked && gameState.discs.numbers?.unlocked && gameState.discs.nature?.unlocked);
   if (!allDiscsUnlocked) {
     playSound('error');
     if (feedback) {
       feedback.classList.remove('hidden');
       feedback.classList.add('error');
-      feedback.textContent = '🔒 A Arca resiste! Os pergaminhos dos Três Guardiões ainda não estão todos reunidos na mesa central. Cada equipa deve resolver os seus 3 enigmas e destrancar o respetivo disco ancestral!';
+      feedback.textContent = '🔒 A Arca resiste! Os três discos dos Guardiões ainda não estão todos destrancados!';
     }
     return;
   }
-  
+
   const isCorrect = gameState.levers.every((val, idx) => val === gameState.targetLevers[idx]);
 
   if (isCorrect) {
-    playSound('victory');
+    gameState.vaultUnlocked = true;
+    playMysticalVaultUnlockSound();
+    const chestEl = document.getElementById('treasureChestReal');
+    if (chestEl) {
+      chestEl.classList.remove('chest-opening');
+      void chestEl.offsetWidth;
+      chestEl.classList.add('chest-opening');
+    }
     if (feedback) {
       feedback.classList.remove('hidden', 'error');
-      feedback.textContent = '✨ O mecanismo reconheceu a união dos Três Guardiões! A Arca está a abrir-se!';
-    }
-    const currentRec = gameArchive.jogos[currentGameId];
-    if (currentRec) {
-      currentRec.cofre.aberto = true;
-      currentRec.estado = 'concluido';
-      currentRec.data_fim = new Date().toISOString();
+      feedback.textContent = '✨ O cadeado de 3 dígitos abriu! A Arca da Escola está a abrir-se...';
     }
     saveCurrentGameState(true);
     setTimeout(() => {
       openVictoryModal();
-    }, 600);
+    }, 2000);
   } else {
     playSound('error');
     if (feedback) {
       feedback.classList.remove('hidden');
       feedback.classList.add('error');
-      
-      // Educational hint without giving away the exact solution
-      const activeCount = gameState.levers.filter(l => l === 1).length;
-      if (activeCount !== 4) {
-        feedback.textContent = `As alavancas resistem! A regra dos Números avisa: exatamente 4 alavancas têm de estar a 1 (erguidas), e atualmente têm ${activeCount}.`;
-      } else {
-        feedback.textContent = `As alavancas resistem! Consultem a regra das Palavras e os símbolos da Natureza: apenas os elementos de luz e vida podem estar erguidos!`;
-      }
+      feedback.textContent = '🔒 O cadeado resiste! Verifiquem as pistas dos três grupos para alinhar os 3 dígitos corretos.';
     }
   }
 }
@@ -2095,9 +2531,6 @@ function openVictoryModal() {
   const modal = document.getElementById('victoryModal');
   if (modal) {
     modal.classList.remove('hidden');
-    if (gameState.voiceEnabled) {
-      speakText("Parabéns, valorosos exploradores! O maior tesouro da nossa escola nunca foi ouro nem joias preciosas. O verdadeiro poder esteve sempre nas vossas mãos: a união entre a beleza das Palavras, a precisão dos Números e o respeito pela Natureza! Sois agora, oficialmente, os Guardiões Perpétuos da vossa Escola!");
-    }
   }
 }
 
@@ -2135,15 +2568,135 @@ function closeDiscErrorModal(shouldScrollToEnigmas = false) {
 window.openDiscErrorModal = openDiscErrorModal;
 window.closeDiscErrorModal = closeDiscErrorModal;
 
+// --- Intro Screen, Fullscreen Video & Written Story Modal ---
+let isFinishingVideo = false;
+
+function startIntroExperience() {
+  isFinishingVideo = false;
+  const introOverlay = document.getElementById('introOverlay');
+  const videoOverlay = document.getElementById('videoOverlay');
+  const introVideo = document.getElementById('introVideo');
+
+  if (introOverlay) {
+    introOverlay.classList.add('hidden');
+    introOverlay.style.display = 'none';
+  }
+  if (videoOverlay) {
+    videoOverlay.classList.remove('hidden');
+    videoOverlay.style.display = 'flex';
+  }
+
+  // Enter browser fullscreen on user click gesture
+  try {
+    const fsTarget = document.documentElement;
+    if (!document.fullscreenElement && fsTarget.requestFullscreen) {
+      fsTarget.requestFullscreen().catch(() => {});
+    }
+  } catch (e) {}
+
+  if (introVideo) {
+    try {
+      if (introVideo.readyState > 0) {
+        introVideo.currentTime = 0;
+      }
+    } catch (e) {}
+    const playPromise = introVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        showToast('Clica no botão ▶ do vídeo para iniciar a reprodução.');
+      });
+    }
+  }
+}
+
+function finishIntroVideo() {
+  if (isFinishingVideo) return;
+  isFinishingVideo = true;
+
+  const videoOverlay = document.getElementById('videoOverlay');
+  const introVideo = document.getElementById('introVideo');
+
+  if (introVideo) {
+    introVideo.pause();
+    if (document.fullscreenElement === introVideo && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  if (videoOverlay) {
+    videoOverlay.classList.add('hidden');
+    videoOverlay.style.display = 'none';
+  }
+
+  try {
+    sessionStorage.setItem('guardioes_intro_seen', 'true');
+  } catch (e) {}
+
+  switchTab('tab-missions');
+  showToast('Bem-vindos à Escola dos Guardiões!');
+}
+
+function openWrittenStoryModal() {
+  const modal = document.getElementById('writtenStoryModal');
+  const introVideo = document.getElementById('introVideo');
+  if (introVideo && !introVideo.paused) {
+    introVideo.pause();
+  }
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeWrittenStoryModal() {
+  const modal = document.getElementById('writtenStoryModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function openFlyerModal() {
+  const modal = document.getElementById('flyerModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeFlyerModal() {
+  const modal = document.getElementById('flyerModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function toggleVideoSize() {
+  const video = document.getElementById('introVideo');
+  const btn = document.getElementById('btnToggleVideoSize');
+  if (!video) return;
+  const isCompact = video.classList.toggle('compact');
+  if (btn) {
+    btn.innerHTML = isCompact
+      ? '<span>🔎 Aumentar Vídeo</span>'
+      : '<span>🔍 Reduzir Vídeo</span>';
+  }
+}
+
+window.startIntroExperience = startIntroExperience;
+window.finishIntroVideo = finishIntroVideo;
+window.openWrittenStoryModal = openWrittenStoryModal;
+window.closeWrittenStoryModal = closeWrittenStoryModal;
+window.openFlyerModal = openFlyerModal;
+window.closeFlyerModal = closeFlyerModal;
+window.toggleVideoSize = toggleVideoSize;
+
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeDiscErrorModal();
     closeVictoryModal();
+    closeWrittenStoryModal();
+    closeFlyerModal();
+    closeVaultReadyModal();
   }
 });
 
 // --- Initialize Everything On Load ---
 document.addEventListener('DOMContentLoaded', async () => {
+  // Intro video end listener
+  const introVideo = document.getElementById('introVideo');
+  if (introVideo) {
+    introVideo.addEventListener('ended', finishIntroVideo);
+  }
+
   // Navigation tabs
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2174,40 +2727,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Voice & Sound toggles
-  const soundBtn = document.getElementById('btnSoundToggle');
-  if (soundBtn) {
-    soundBtn.addEventListener('click', () => {
-      gameState.soundEnabled = !gameState.soundEnabled;
-      document.getElementById('soundIcon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
-      showToast(gameState.soundEnabled ? 'Sons Ativados' : 'Sons Silenciados');
-    });
-  }
-
-  const voiceBtn = document.getElementById('btnVoiceToggle');
-  if (voiceBtn) {
-    voiceBtn.addEventListener('click', () => {
-      gameState.voiceEnabled = !gameState.voiceEnabled;
-      document.getElementById('voiceIcon').textContent = gameState.voiceEnabled ? '🗣️' : '🤫';
-      showToast(gameState.voiceEnabled ? 'Narração por Voz Ativada' : 'Narração por Voz Silenciada');
-      if (!gameState.voiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    });
-  }
-
-  const speakBtn = document.getElementById('btnSpeakScene');
-  if (speakBtn) {
-    speakBtn.addEventListener('click', () => {
-      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-        speakBtn.innerHTML = '<span>▶ Ouvir Narração</span>';
-      } else {
-        speakText(storyScenes[gameState.currentScene].text);
-      }
-    });
-  }
-
   // Automatic fullscreen attempt on first user interaction anywhere
   function triggerFullscreenOnce() {
     if (!document.fullscreenElement) {
@@ -2223,6 +2742,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('click', triggerFullscreenOnce);
   window.addEventListener('keydown', triggerFullscreenOnce);
 
+  // Build the Words Interactive Crossword Grid & Animal Cards Drag-and-Drop
+  buildWordsCrossword();
+  buildAnimalSortingCards();
+
   // Build the 3 Cylinders
   buildTumbler('words', 'tumblerWords');
   buildTumbler('numbers', 'tumblerNumbers');
@@ -2234,19 +2757,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Load saved student assignments, enigmas, discs and answers from JSON / LocalStorage FIRST!
   await initGameArchive();
 
-  // Initialize Scene according to saved state (without overwriting server data on startup/refresh)
-  const initialScene = (typeof sharedGameState.cena_atual === 'number') ? sharedGameState.cena_atual : 0;
+  // Initialize Scene according to saved state (clamped to current storyScenes length)
+  const rawInitialScene = (typeof sharedGameState.cena_atual === 'number') ? sharedGameState.cena_atual : 0;
+  const initialScene = Math.max(0, Math.min(rawInitialScene, storyScenes.length - 1));
   updateScene(initialScene, false);
 
-  // Inicializar estado visual dos 3 pergaminhos da mesa central do cofre
+  // Inicializar estado visual dos 3 pergaminhos da mesa central do cofre e bloqueio do cofre
   updateVaultRelic('words');
   updateVaultRelic('numbers');
   updateVaultRelic('nature');
+  updateVaultLockState();
 
   // Restore last active tab if the student was inside a group mission
   try {
     const lastTab = sessionStorage.getItem('guardioes_last_tab');
-    if (lastTab && document.getElementById(lastTab) && (lastTab === 'tab-words' || lastTab === 'tab-numbers' || lastTab === 'tab-nature' || lastTab === 'tab-vault')) {
+    if (lastTab && document.getElementById(lastTab) && (lastTab === 'tab-words' || lastTab === 'tab-numbers' || lastTab === 'tab-nature' || (lastTab === 'tab-vault' && isVaultAccessUnlocked()))) {
       switchTab(lastTab);
     }
   } catch (e) {}

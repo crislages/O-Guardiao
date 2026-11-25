@@ -42,12 +42,9 @@
       0
     ],
     "nature": [
-      "A",
-      "A",
-      "A",
-      "A",
-      "A",
-      "A"
+      "🦁",
+      "🦁",
+      "🦁"
     ]
   },
   "discos_destrancados": {
@@ -56,11 +53,6 @@
     "nature": false
   },
   "alavancas_cofre": [
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0

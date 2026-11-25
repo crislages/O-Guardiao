@@ -11,9 +11,52 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=4.6">
+  <link rel="stylesheet" href="style.css?v=6.9">
 </head>
 <body>
+  <!-- ========================================== -->
+  <!-- INTRO WINDOW (JANELA INICIAL DO JOGO)      -->
+  <!-- ========================================== -->
+  <div id="introOverlay" class="intro-overlay">
+    <div class="intro-card glass-card">
+      <div class="intro-avatar-wrap">
+        <img src="assets/images/wizard_narrator.jpg" alt="O Guardião da Escola" class="intro-avatar">
+        <div class="intro-avatar-ring"></div>
+      </div>
+      <span class="academy-tag">✨ Escola dos Guardiões • Escape Room Educativo</span>
+      <h1 class="intro-title">A Arca dos Três Guardiões</h1>
+      <p class="intro-subtitle">
+        Um segredo antigo aguarda uma turma curiosa e corajosa. Reúnam as três equipas e preparem-se para desvendar os mistérios da escola!
+      </p>
+      <div class="intro-actions">
+        <button type="button" class="btn-start-game" id="btnStartGame" onclick="startIntroExperience()">
+          <span>▶ Começar</span>
+        </button>
+        <button class="btn-intro-story" onclick="openWrittenStoryModal()">
+          <span>📖 Consultar História Escrita</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- FULLSCREEN INTRO VIDEO OVERLAY             -->
+  <!-- ========================================== -->
+  <div id="videoOverlay" class="video-overlay hidden">
+    <video id="introVideo" class="intro-video-player" src="assets/os3guardioes.mp4" playsinline controls onended="finishIntroVideo()"></video>
+    <div class="video-overlay-bar">
+      <button type="button" class="btn-video-action" id="btnToggleVideoSize" onclick="toggleVideoSize()">
+        <span>🔍 Reduzir Vídeo</span>
+      </button>
+      <button type="button" class="btn-video-action" onclick="openWrittenStoryModal()">
+        <span>📖 História Escrita</span>
+      </button>
+      <button type="button" class="btn-video-action primary" id="btnSkipVideo" onclick="finishIntroVideo()">
+        <span>Ir para o Jogo ›</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Ambient Audio & Controls Bar -->
   <header class="app-header">
     <div class="logo-badge">
@@ -37,10 +80,13 @@
       </button>
     </nav>
 
-    <!-- Audio Controls -->
+    <!-- Story Controls -->
     <div class="controls-group">
-      <button class="ctrl-btn" id="btnVoiceToggle" title="Silenciar / Ativar Narração">
-        <span id="voiceIcon">🗣️</span>
+      <button class="ctrl-btn" id="btnOpenFlyerModal" title="Ver Folheto / Instruções" onclick="openFlyerModal()">
+        <span>📘</span><span class="ctrl-label"> Instruções</span>
+      </button>
+      <button class="ctrl-btn" id="btnOpenStoryModal" title="Consultar a História Escrita" onclick="openWrittenStoryModal()">
+        <span>📖</span><span class="ctrl-label"> História</span>
       </button>
     </div>
   </header>
@@ -75,9 +121,6 @@
               <strong class="narrator-name">O Guardião da Escola</strong>
               <small class="narrator-role">Sábio Protetor dos Três Saberes</small>
             </div>
-            <button class="btn-listen" id="btnSpeakScene" title="Ouvir a voz do Guardião">
-              <span>▶ Ouvir Narração</span>
-            </button>
           </div>
 
           <div class="subtitle-container">
@@ -88,10 +131,10 @@
         </div>
       </div>
 
-      <!-- Special Scene 2: 3 Groups Presentation & Assignment Theater (Compact Flash Cards) -->
+      <!-- Special Scene 1: 3 Groups Presentation & Assignment Theater (Compact Flash Cards) -->
       <div class="scene2-teams-theater glass-card hidden" id="scene2TeamsTheater" style="display: none;">
         <div class="scene2-header">
-          <div class="scene-tag-badge">Cena 2 de 4: As Três Equipas da Turma</div>
+          <div class="scene-tag-badge">Equipas da Turma</div>
           <h2 class="scene2-title">As Três Missões Sagradas dos Guardiões</h2>
           <p class="scene2-lead">
             🧙‍♂️ <em>Ouçam a mensagem de cada equipa e atribuam os exploradores da turma às suas missões!</em>
@@ -114,9 +157,6 @@
               <p class="scene2-card-desc">
                 "Exploradores das letras, dos livros e das rimas secretas! O vosso artefato é o Disco Alfabético de seis letras."
               </p>
-              <button class="btn-card-listen words-btn" id="btnListenWords" onclick="playGroupSpeech('words')">
-                <span>▶ Ouvir Missão</span>
-              </button>
               <div class="assignment-box">
                 <label for="assignWords">👥 Alunos Atribuídos:</label>
                 <input type="text" id="assignWords" placeholder="Ex: Maria, João..." class="assign-input" oninput="saveAssignments()">
@@ -127,7 +167,7 @@
           <!-- Flashcard 2: Números -->
           <div class="scene2-card card-numbers-theme glass-card">
             <div class="scene2-card-img-wrapper">
-              <img src="assets/images/card_numbers_guardian.jpg" alt="Guardiões dos Números" class="scene2-card-img">
+              <img src="assets/images/guardians_crests.png" alt="" class="scene2-card-img">
               <span class="card-pillar-tag numbers-tag">Matemática</span>
             </div>
             <div class="scene2-card-body">
@@ -139,9 +179,6 @@
               <p class="scene2-card-desc">
                 "Detetives dos cálculos, regularidades e contagens rápidas! O vosso artefato é o Disco Numérico de cinco algarismos."
               </p>
-              <button class="btn-card-listen numbers-btn" id="btnListenNumbers" onclick="playGroupSpeech('numbers')">
-                <span>▶ Ouvir Missão</span>
-              </button>
               <div class="assignment-box">
                 <label for="assignNumbers">👥 Alunos Atribuídos:</label>
                 <input type="text" id="assignNumbers" placeholder="Ex: Tomás, Beatriz..." class="assign-input" oninput="saveAssignments()">
@@ -160,13 +197,10 @@
                 <span class="scene2-card-icon">🌿</span>
                 <h3>Guardiões da Natureza</h3>
               </div>
-              <p class="scene2-card-meta">Disco da Natureza • 6 Letras</p>
+              <p class="scene2-card-meta">Disco da Natureza • 3 Animais</p>
               <p class="scene2-card-desc">
-                "Protetores do recreio, da terra e do ciclo da vida! O vosso artefato é o Disco da Natureza de seis letras."
+                "Protetores do recreio, da terra e do ciclo da vida! O vosso artefato é o Disco da Natureza com três animais."
               </p>
-              <button class="btn-card-listen nature-btn" id="btnListenNature" onclick="playGroupSpeech('nature')">
-                <span>▶ Ouvir Missão</span>
-              </button>
               <div class="assignment-box">
                 <label for="assignNature">👥 Alunos Atribuídos:</label>
                 <input type="text" id="assignNature" placeholder="Ex: Lucas, Carolina..." class="assign-input" oninput="saveAssignments()">
@@ -176,18 +210,15 @@
         </div>
       </div>
 
-      <!-- Special Scene 4: The New Screen after Scene 3 (Missions Selection Hub) -->
+      <!-- Special Scene 2: Missions Selection Hub -->
       <div class="scene4-missions-theater glass-card hidden" id="scene4MissionsTheater" style="display: none;">
         <div class="scene4-header">
-          <div class="scene-tag-badge">Cena 4 de 4: Escolham a Vossa Missão</div>
+          <div class="scene-tag-badge">Escolham a Vossa Missão</div>
           <h2 class="scene2-title">O Centro de Desafios dos Três Guardiões</h2>
           <div style="display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-top: 0.2rem;">
             <p class="scene2-lead" style="margin: 0;">
               🧙‍♂️ <em>"A Arca aguarda que cada equipa desvende o seu artefato ancestral. Cliquem no vosso cartão para iniciar o desafio!"</em>
             </p>
-            <button class="btn-listen" id="btnSpeakScene4" title="Ouvir a narração do Guardião" onclick="speakText('Chegou o momento decisivo! Cada equipa tem o seu desafio sagrado para desvendar o seu disco ancestral. Escolham democraticamente qual das três missões pretendem iniciar primeiro!')">
-              <span>▶ Ouvir Narração</span>
-            </button>
           </div>
         </div>
 
@@ -208,9 +239,9 @@
               <p class="hub-desc">
                 Explorem as letras, rimas e antónimos para decifrar a palavra sagrada e destrancar o primeiro pergaminho.
               </p>
-              <div class="hub-team-pill">
-                <span class="team-label">👥 Equipa:</span>
-                <strong id="hubTeamWords">Toda a Turma</strong>
+              <div class="assignment-box" onclick="event.stopPropagation()">
+                <label for="hubAssignWords">👥 Alunos Atribuídos:</label>
+                <input type="text" id="hubAssignWords" placeholder="Ex: Maria, João..." class="assign-input" onclick="event.stopPropagation()" oninput="saveAssignments(this)" onchange="saveAssignments(this, true)">
               </div>
               <button class="btn-enter-mission words-btn" onclick="event.stopPropagation(); switchTab('tab-words')">
                 <span>Entrar na Missão das Palavras ›</span>
@@ -221,7 +252,7 @@
           <!-- Card 2: Números -->
           <div class="mission-hub-card card-numbers-theme glass-card" onclick="switchTab('tab-numbers')" id="hubCardNumbers">
             <div class="hub-card-media">
-              <img src="assets/images/card_numbers_guardian.jpg" alt="Guardiões dos Números" class="hub-card-img">
+              <img src="assets/images/guardians_crests.png" alt="" class="hub-card-img">
               <span class="card-pillar-tag numbers-tag">Matemática</span>
               <div class="hub-card-status-badge" id="hubStatusNumbers">🔒 Trancado</div>
             </div>
@@ -234,9 +265,9 @@
               <p class="hub-desc">
                 Procurem regularidades, resolvam cálculos e ordenem os algarismos para libertar a regra das alavancas.
               </p>
-              <div class="hub-team-pill">
-                <span class="team-label">👥 Equipa:</span>
-                <strong id="hubTeamNumbers">Toda a Turma</strong>
+              <div class="assignment-box" onclick="event.stopPropagation()">
+                <label for="hubAssignNumbers">👥 Alunos Atribuídos:</label>
+                <input type="text" id="hubAssignNumbers" placeholder="Ex: Tomás, Beatriz..." class="assign-input" onclick="event.stopPropagation()" oninput="saveAssignments(this)" onchange="saveAssignments(this, true)">
               </div>
               <button class="btn-enter-mission numbers-btn" onclick="event.stopPropagation(); switchTab('tab-numbers')">
                 <span>Entrar na Missão dos Números ›</span>
@@ -256,13 +287,13 @@
                 <span class="hub-icon">🌿</span>
                 <h3>Guardiões da Natureza</h3>
               </div>
-              <p class="hub-meta-text">Disco da Natureza • 6 Letras</p>
+              <p class="hub-meta-text">Disco da Natureza • 3 Animais</p>
               <p class="hub-desc">
                 Reconstruam o ciclo natural da água e descubram as letras da vida para revelar o mapa dos 8 elementos da Arca.
               </p>
-              <div class="hub-team-pill">
-                <span class="team-label">👥 Equipa:</span>
-                <strong id="hubTeamNature">Toda a Turma</strong>
+              <div class="assignment-box" onclick="event.stopPropagation()">
+                <label for="hubAssignNature">👥 Alunos Atribuídos:</label>
+                <input type="text" id="hubAssignNature" placeholder="Ex: Lucas, Carolina..." class="assign-input" onclick="event.stopPropagation()" oninput="saveAssignments(this)" onchange="saveAssignments(this, true)">
               </div>
               <button class="btn-enter-mission nature-btn" onclick="event.stopPropagation(); switchTab('tab-nature')">
                 <span>Entrar na Missão da Natureza ›</span>
@@ -272,8 +303,8 @@
         </div>
       </div>
 
-      <!-- Unified Scene Pagination & Controls -->
-      <div class="scene-navigation glass-card">
+      <!-- Unified Scene Pagination & Controls (Hidden) -->
+      <div class="scene-navigation glass-card hidden" style="display: none;">
         <button class="scene-nav-btn" id="btnPrevScene" disabled>‹ Cena Anterior</button>
         <div class="scene-dots" id="sceneDots">
           <span class="dot active"></span>
@@ -309,7 +340,7 @@
       <div class="mission-split-layout">
         <!-- The 3 Sequential Flashcards in Rollup -->
         <div class="cards-accordion">
-          <!-- Stepper Rollup das Palavras -->
+          <!-- Stepper Rollup das Palavras (3 Etapas com Memória do Passo Anterior) -->
           <div class="rollup-stepper" id="stepperWords">
             <button type="button" class="stepper-tab active" id="tabStepWords1" onclick="goToRollupStep('words', 1)">
               <span class="step-badge-num">1</span>
@@ -329,33 +360,17 @@
             </button>
           </div>
 
-          <!-- Card 1 -->
+          <!-- Card 1: Só o Texto para assinalar erros -->
           <div class="flashcard glass-card rollup-active" id="cardWords1">
-            <div class="card-step-badge">Enigma 1 • Decomposição</div>
-            <h3>A Árvore dos Nomes Mágicos</h3>
-            <p class="card-story">Desmontem a estrofe mágica em pequenas partes e encontrem os nomes destacados:</p>
-            <blockquote class="poem-quote">
-              "O <strong>Luar</strong> brilha alto com vigor,<br>
-              A <strong>Ilusão</strong> desfaz-se com calor,<br>
-              Vêm as <strong>Vozes</strong> que cantam com carinho,<br>
-              E as <strong>Rimas</strong> que mostram o caminho."
+            <div class="card-step-badge">Enigma 1 • Identificar Erros no Texto</div>
+            <h3>A Caça às Palavras Incorretas</h3>
+            <p class="card-story">Lê com atenção o texto e clica nas <strong>6 palavras</strong> que estão escritas incorretamente para as assinalar a amarelo:</p>
+            <blockquote class="poem-quote" id="wordsPoemQuote">
+              “Na esqola, a turma lê um puêma sobre a amizade. Os amegus partilham istórias e trabalham com atenssão. No fim, celebram a descoberda.”
             </blockquote>
             <p class="card-instruction">
-              Dividam os dois primeiros nomes em sílabas: <em>Lu-ar</em> e <em>I-lu-são</em>. Descubram a primeira letra de cada uma dessas primeiras sílabas:
+              <em>Pista:</em> Lê devagar. Há palavras que soam bem, mas não estão escritas corretamente.
             </p>
-            <div class="enigma-challenge-box">
-              <span class="challenge-prompt">🔤 Digitem as duas primeiras letras sagradas do vosso segredo:</span>
-              <div class="enigma-input-row">
-                <div class="enigma-input-group">
-                  <label class="enigma-input-label" for="inputWords1_1">1.ª Letra (de Lu-ar):</label>
-                  <input type="text" id="inputWords1_1" class="enigma-char-input" maxlength="1" placeholder="?" autocomplete="off">
-                </div>
-                <div class="enigma-input-group">
-                  <label class="enigma-input-label" for="inputWords1_2">2.ª Letra (de I-lu-são):</label>
-                  <input type="text" id="inputWords1_2" class="enigma-char-input" maxlength="1" placeholder="?" autocomplete="off">
-                </div>
-              </div>
-            </div>
             
             <div class="card-rollup-nav">
               <button type="button" class="btn-card-prev" disabled>
@@ -367,33 +382,19 @@
             </div>
           </div>
 
-          <!-- Card 2 -->
+          <!-- Card 2: Memória do Passo 1 + Grelha Interativa -->
           <div class="flashcard glass-card rollup-hidden" id="cardWords2">
-            <div class="card-step-badge">Enigma 2 • Abstração</div>
-            <h3>O Caldeirão dos Antónimos</h3>
-            <p class="card-story">O Guardião misturou palavras verdadeiras e palavras que tentam enganar:</p>
-            <div class="words-bubble-cloud">
-              <span class="word-bubble">Escuridão</span>
-              <span class="word-bubble">Verdadeiro</span>
-              <span class="word-bubble">Tristeza</span>
-              <span class="word-bubble">Rápido</span>
-              <span class="word-bubble">Guerra</span>
-              <span class="word-bubble">Silêncio</span>
+            <div class="card-step-badge">Enigma 2 • Grelha de Palavras Cruzadas</div>
+            <h3>Preencher a Grelha</h3>
+            <div class="step-memory-box" id="wordsMemoryStep1">
+              <!-- Preenchido dinamicamente com as palavras marcadas no Enigma 1 -->
             </div>
             <p class="card-instruction">
-              Filtrem o ruído! Procurem no caldeirão o <strong>antónimo de Falso</strong> e o <strong>antónimo de Lento</strong>. Descubram a primeira letra de cada um:
+              <em>Pista:</em> As letras já colocadas ajudam a orientar as vossas escolhas. Contem o número de sílabas de cada palavra para descobrirem a sua posição na grelha!
             </p>
-            <div class="enigma-challenge-box">
-              <span class="challenge-prompt">🔍 Digitem a letra inicial de cada antónimo encontrado:</span>
-              <div class="enigma-input-row">
-                <div class="enigma-input-group">
-                  <label class="enigma-input-label" for="inputWords2_1">Contrário de Falso:</label>
-                  <input type="text" id="inputWords2_1" class="enigma-char-input" maxlength="1" placeholder="?" autocomplete="off">
-                </div>
-                <div class="enigma-input-group">
-                  <label class="enigma-input-label" for="inputWords2_2">Contrário de Lento:</label>
-                  <input type="text" id="inputWords2_2" class="enigma-char-input" maxlength="1" placeholder="?" autocomplete="off">
-                </div>
+            <div class="crossword-preview-box">
+              <div class="cw-interactive-grid" id="crosswordGridWords">
+                <!-- Grelha gerada dinamicamente em JS -->
               </div>
             </div>
 
@@ -407,25 +408,23 @@
             </div>
           </div>
 
-          <!-- Card 3 -->
+          <!-- Card 3: Memória da Grelha + Palavra Secreta -->
           <div class="flashcard glass-card rollup-hidden" id="cardWords3">
-            <div class="card-step-badge">Enigma 3 • Pensamento Algorítmico</div>
-            <h3>A Receita da Palavra Sagrada</h3>
-            <p class="card-instruction">Sigam com rigor a ordem dos passos da receita para desvendar as 6 letras:</p>
-            <ol class="step-recipe">
-              <li>Coloquem as quatro letras que já têm</li>
-              <li>A 5.ª letra é a vogal mais repetida na palavra <em>PROFESSOR</em>.</li>
-              <li>A 6.ª letra é a letra mágica da língua portuguesa que transforma uma coisa só em muitas coisas (plural).</li>
-            </ol>
+            <div class="card-step-badge">Enigma 3 • A Janela da Grelha</div>
+            <h3>A Palavra Que Espreita Pela Janela</h3>
+            <div class="step-memory-box" id="wordsMemoryStep2">
+              <!-- Pré-visualização só de leitura da grelha preenchida -->
+            </div>
+            <p class="card-instruction">Guardiões, comecem pela letra do topo na coluna destacada a dourado e desçam uma casa de cada vez. Que palavra se formou?</p>
             <div class="enigma-challenge-box">
-              <span class="challenge-prompt">📜 Qual é a Palavra Secreta completa de 6 letras?</span>
+              <span class="challenge-prompt">📜 Que palavra de 6 letras espreita pela janela?</span>
               <div class="enigma-input-row">
                 <input type="text" id="inputWords3" class="enigma-word-input" maxlength="6" placeholder="PALAVRA DE 6 LETRAS" autocomplete="off">
               </div>
             </div>
 
             <p class="action-alert" id="actionAlertWords">👉 Introduzam a vossa dedução no <strong>Disco das Palavras</strong> ao lado e cliquem em <strong>Testar e Destrancar Disco</strong>!</p>
-            
+
             <div class="card-rollup-nav">
               <button type="button" class="btn-card-prev" id="btnPrevWords3" onclick="rollupPrev('words', 3)">
                 <span>‹ Enigma 2 (Rever)</span>
@@ -457,11 +456,15 @@
           <!-- Secret Scroll Inside Disc -->
           <div class="scroll-unlocked hidden" id="scrollWords">
             <div class="scroll-icon">📜</div>
-            <h4>Pergaminho Sagrado das Palavras Desbloqueado!</h4>
+            <h4>Pista do Pergaminho das Palavras!</h4>
             <p class="scroll-law">
-              <em>"Apenas as alavancas dos elementos que trazem <strong>Vida Clara, Calor e Calma</strong> podem subir para a posição <strong>1</strong>! Todas as forças de tormenta e peso estéril devem ficar na posição <strong>0</strong>!"</em>
+              <em>"Recuperem a palavra que abriu o cilindro (<strong>POEMAS</strong>). Tirem as vogais da palavra. <strong>Quantas letras ficaram?</strong>"</em>
             </p>
-            <span class="badge-ready">✓ Guardado na Mesa Central do Cofre</span>
+            <div class="scroll-discovery-row">
+              <label for="scrollAnsWords">A NOSSA DESCOBERTA (3.º Dígito):</label>
+              <input type="number" id="scrollAnsWords" class="mini-calc-input" min="0" max="9" placeholder="?" oninput="saveScrollDiscovery('words')" onchange="saveScrollDiscovery('words', true)">
+            </div>
+            <span class="badge-ready">✓ Guardado na Mesa Central do Cofre (3.º Dígito)</span>
           </div>
         </div>
       </div>
@@ -513,34 +516,23 @@
 
           <!-- Card 1 -->
           <div class="flashcard glass-card rollup-active" id="cardNumber1">
-            <div class="card-step-badge">Enigma 1 • Decomposição & Lógica</div>
-            <h3>Os Seis Desafios do Mestre dos Números</h3>
-            <p class="card-story">Resolvam cada um dos seis pequenos desafios para encontrar os 6 números sagrados:</p>
-            
-            <div class="math-grid-mini">
-              <div class="mini-task">
-                <span class="mini-task-label"><strong>1. Chaves Repartidas:</strong> O Mestre tem 24 chaves para repartir igualmente por 4 bolsas. Quantas chaves ficam em cada bolsa?</span>
-                <input type="number" id="numAns1_1" class="mini-calc-input" min="0" max="99" placeholder="?" autocomplete="off" onkeyup="if(event.key==='Enter')checkNumbersEnigma1()">
-              </div>
-              <div class="mini-task">
-                <span class="mini-task-label"><strong>2. Sequência Secreta:</strong> 1, 3, 5, [ ___ ], 9</span>
-                <input type="number" id="numAns1_2" class="mini-calc-input" min="0" max="99" placeholder="?" autocomplete="off" onkeyup="if(event.key==='Enter')checkNumbersEnigma1()">
-              </div>
-              <div class="mini-task">
-                <span class="mini-task-label"><strong>3. Figura Misteriosa:</strong> Tenho quatro lados iguais e quatro ângulos retos. Sou um quadrado! Quantos lados tenho?</span>
-                <input type="number" id="numAns1_3" class="mini-calc-input" min="0" max="99" placeholder="?" autocomplete="off" onkeyup="if(event.key==='Enter')checkNumbersEnigma1()">
-              </div>
-              <div class="mini-task">
-                <span class="mini-task-label"><strong>4. Moedas do Mestre:</strong> Custa 3€, nota de 5€ (troco)</span>
-                <input type="number" id="numAns1_4" class="mini-calc-input" min="0" max="99" placeholder="?" autocomplete="off" onkeyup="if(event.key==='Enter')checkNumbersEnigma1()">
-              </div>
-              <div class="mini-task">
-                <span class="mini-task-label"><strong>5. Número Escondido:</strong> Algarismo unidades de 358</span>
-                <input type="number" id="numAns1_5" class="mini-calc-input" min="0" max="99" placeholder="?" autocomplete="off" onkeyup="if(event.key==='Enter')checkNumbersEnigma1()">
-              </div>
-              <div class="mini-task">
-                <span class="mini-task-label"><strong>6. Equilíbrio do Cofre:</strong> [ ___ ] + 7 = 12</span>
-                <input type="number" id="numAns1_6" class="mini-calc-input" min="0" max="99" placeholder="?" autocomplete="off">
+            <div class="card-step-badge">Enigma 1 • Regularidades Geométricas</div>
+            <h3>A Sequência das Formas</h3>
+            <p class="card-story">Observem as formas geométricas e descubram qual deve aparecer a seguir:</p>
+            <div class="shapes-sequence">
+              <div class="shape-step"><span>△</span></div>
+              <span class="step-arrow">➔</span>
+              <div class="shape-step"><span>□</span></div>
+              <span class="step-arrow">➔</span>
+              <div class="shape-step"><span>⬠</span></div>
+              <span class="step-arrow">➔</span>
+              <div class="shape-step mystery"><span>?</span><small>? lados</small></div>
+            </div>
+            <p class="card-instruction"><em>Pista:</em> Qual será a figura geométrica que vem a seguir? Conta os lados das figuras.</p>
+            <div class="enigma-challenge-box">
+              <span class="challenge-prompt">🔷 Quantos lados tem a figura seguinte?</span>
+              <div class="enigma-input-row">
+                <input type="number" id="numAns1_1" class="mini-calc-input" min="3" max="12" placeholder="?" autocomplete="off">
               </div>
             </div>
 
@@ -556,21 +548,65 @@
 
           <!-- Card 2 -->
           <div class="flashcard glass-card rollup-hidden" id="cardNumber2">
-            <div class="card-step-badge">Enigma 2 • Deteção de Intruso & Abstração</div>
-            <h3>O Filtro dos Cinco Anéis</h3>
+            <div class="card-step-badge">Enigma 2 • Filtragem & Soma</div>
+            <h3>Recuperar a Figura Secreta</h3>
             <p class="card-story">
-              Atenção: Têm 6 números, mas o vosso <strong>Disco Mágico só tem 5 anéis</strong>! Um destes números é um intruso.
+              O Guardião misturou as peças que guardam o próximo número com outras que não servem. Recuperem a figura que descobriram no enigma anterior!
             </p>
             <div class="number-filter-box">
-              <p>Pista do Mestre: <em>"O intruso é o número ímpar que representa os dedos de uma mão."</em></p>
-              <p style="font-size: 0.85rem; color: #38bdf8; margin-top: 0.4rem;">👉 Cliquem no número que desejam eliminar:</p>
-              <div class="digits-tokens" id="tokensIntruderContainer">
-                <button type="button" class="tok clickable" id="tok_2" onclick="selectNumberIntruder(2)">2</button>
-                <button type="button" class="tok clickable" id="tok_4" onclick="selectNumberIntruder(4)">4</button>
-                <button type="button" class="tok clickable" id="tok_5" onclick="selectNumberIntruder(5)">5</button>
-                <button type="button" class="tok clickable" id="tok_6" onclick="selectNumberIntruder(6)">6</button>
-                <button type="button" class="tok clickable" id="tok_7" onclick="selectNumberIntruder(7)">7</button>
-                <button type="button" class="tok clickable" id="tok_8" onclick="selectNumberIntruder(8)">8</button>
+              <p style="font-size: 0.9rem; color: #38bdf8;"><em>Pista:</em> Procurem as peças que têm tantos lados como a figura secreta (cliquem para marcar) e somem os números que estão escritos nessas peças.</p>
+              <div class="shapes-board" id="numShapesBoard">
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,6 54,50 6,50" /><text x="30" y="42">6</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,8 50,19 50,41 30,52 10,41 10,19" /><text x="30" y="35">5</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" /><text x="30" y="36">8</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><rect x="10" y="10" width="40" height="40" /><text x="30" y="36">14</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,8 52,24 44,50 16,50 8,24" /><text x="30" y="37">4</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="19" /><text x="30" y="36">3</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,8 52,24 44,50 16,50 8,24" /><text x="30" y="37">9</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,8 50,19 50,41 30,52 10,41 10,19" /><text x="30" y="35">2</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="8,6 56,30 8,54" /><text x="24" y="36">12</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><rect x="10" y="10" width="40" height="40" /><text x="30" y="36">7</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,6 54,30 30,54 6,30" /><text x="30" y="36">10</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="6,48 54,42 18,10" /><text x="24" y="40">4</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,8 52,24 44,50 16,50 8,24" /><text x="30" y="37">6</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="21" /><text x="30" y="36">11</text></svg>
+                </button>
+                <button type="button" class="shape-piece-btn" onclick="toggleNumberShape(this)" title="Selecionar peça">
+                  <svg viewBox="0 0 60 60"><polygon points="30,8 50,19 50,41 30,52 10,41 10,19" /><text x="30" y="35">7</text></svg>
+                </button>
+              </div>
+              <div class="enigma-input-row" style="margin-top: 0.85rem;">
+                <div class="enigma-input-group">
+                  <label class="enigma-input-label" for="numAns2_sum">Soma dos números dessas peças:</label>
+                  <input type="number" id="numAns2_sum" class="mini-calc-input" min="0" max="99" placeholder="?" autocomplete="off">
+                </div>
               </div>
             </div>
 
@@ -586,26 +622,27 @@
 
           <!-- Card 3 -->
           <div class="flashcard glass-card rollup-hidden" id="cardNumber3">
-            <div class="card-step-badge">Enigma 3 • Pensamento Algorítmico</div>
-            <h3>A Ordem Crescente do Segredo</h3>
-            <p class="card-instruction">Para a engrenagem funcionar, alinhem os 5 números oficiais rigorosamente do <strong>menor para o maior</strong>:</p>
+            <div class="card-step-badge">Enigma 3 • Caminho Numérico</div>
+            <h3>A Regra do Caminho</h3>
+            <p class="card-instruction">Preenche as cinco posições do caminho, seguindo sempre a mesma regra: descobre o número que tens que somar ao número anterior.</p>
+            <p class="card-instruction"><em>Pista:</em> Qual é o valor da <strong>5.ª posição</strong>?</p>
             
             <div class="enigma-challenge-box">
-              <span class="challenge-prompt">🔢 Descubram a sequência ordenada (1.º ao 5.º algarismo):</span>
+              <span class="challenge-prompt">🔢 Completa as posições finais do caminho:</span>
               <div class="enigma-input-row" style="justify-content: center;">
-                <input type="number" id="numPos1" class="mini-calc-input" min="0" max="9" placeholder="1.º">
+                <input type="number" id="numPos1" class="mini-calc-input" value="14" readonly>
                 <span class="step-arrow">➔</span>
-                <input type="number" id="numPos2" class="mini-calc-input" min="0" max="9" placeholder="2.º">
+                <input type="number" id="numPos2" class="mini-calc-input" value="17" readonly>
                 <span class="step-arrow">➔</span>
-                <input type="number" id="numPos3" class="mini-calc-input" min="0" max="9" placeholder="3.º">
+                <input type="number" id="numPos3" class="mini-calc-input" value="20" readonly>
                 <span class="step-arrow">➔</span>
-                <input type="number" id="numPos4" class="mini-calc-input" min="0" max="9" placeholder="4.º">
+                <input type="number" id="numPos4" class="mini-calc-input" min="0" max="99" placeholder="?">
                 <span class="step-arrow">➔</span>
-                <input type="number" id="numPos5" class="mini-calc-input" min="0" max="9" placeholder="5.º">
+                <input type="number" id="numPos5" class="mini-calc-input" min="0" max="99" placeholder="?">
               </div>
             </div>
 
-            <p class="action-alert" id="actionAlertNumbers">👉 Introduzam os vossos 5 algarismos no <strong>Disco dos Números</strong> ao lado e cliquem em <strong>Testar e Destrancar Disco</strong>!</p>
+            <p class="action-alert" id="actionAlertNumbers">👉 Juntem os números descobertos nos 3 enigmas, introduzam os 5 algarismos no <strong>Disco dos Números</strong> ao lado e cliquem em <strong>Testar e Destrancar Disco</strong>!</p>
             
             <div class="card-rollup-nav">
               <button type="button" class="btn-card-prev" id="btnPrevNumbers3" onclick="rollupPrev('numbers', 3)">
@@ -638,11 +675,15 @@
           <!-- Secret Plate Inside Disc -->
           <div class="scroll-unlocked hidden" id="scrollNumbers">
             <div class="scroll-icon">🗝️</div>
-            <h4>Placa Numérica das Alavancas Desbloqueada!</h4>
+            <h4>Pista do Pergaminho dos Números!</h4>
             <p class="scroll-law">
-              <em>"O equilíbrio do cofre exige que exatamente <strong>quatro alavancas estejam na posição 1</strong> e quatro na posição 0. As alavancas com valor 1 ocupam estritamente as <strong>posições ímpares (1, 3, 5 e 7)</strong>!"</em>
+              <em>"Comecem com estes algarismos: <strong>1, 2, 3, 4 e 5</strong>. Eliminem os algarismos pares. Dos que ficaram, eliminem os maiores do que 2. <strong>Que algarismo restou?</strong>"</em>
             </p>
-            <span class="badge-ready">✓ Guardada na Mesa Central do Cofre</span>
+            <div class="scroll-discovery-row">
+              <label for="scrollAnsNumbers">A NOSSA DESCOBERTA (2.º Dígito):</label>
+              <input type="number" id="scrollAnsNumbers" class="mini-calc-input" min="0" max="9" placeholder="?" oninput="saveScrollDiscovery('numbers')" onchange="saveScrollDiscovery('numbers', true)">
+            </div>
+            <span class="badge-ready">✓ Guardado na Mesa Central do Cofre (2.º Dígito)</span>
           </div>
         </div>
       </div>
@@ -655,9 +696,9 @@
     <section id="tab-nature" class="view-panel">
       <div class="mission-header glass-card">
         <div class="mission-info">
-          <span class="group-pillar">Estudo do Meio • O Ciclo da Água, Símbolos & Elementos</span>
+          <span class="group-pillar">Estudo do Meio • Classificação de Animais & Características</span>
           <h2>Missão dos Guardiões da Natureza</h2>
-          <p>Decifrem a viagem da água, descubram a correspondência de símbolos e letras, e abram o Disco da Natureza!</p>
+          <p>Separem os animais em grupos, sigam as pistas do guia e descubram os 3 animais secretos do Disco da Natureza!</p>
         </div>
         <div class="mission-header-actions">
           <button class="btn-back-hub" onclick="switchTab('tab-missions')" title="Voltar ao centro de seleção das missões">
@@ -694,74 +735,48 @@
 
           <!-- Card 1 -->
           <div class="flashcard glass-card rollup-active" id="cardNature1">
-            <div class="card-step-badge">Enigma 1 • Decomposição & Sequência</div>
-            <h3>A Grande Viagem da Água</h3>
-            <blockquote class="riddle-quote">
-              “Viajo sem pernas e mudo pelo caminho. Subo sem asas e volto a cair. Quem sou eu?”
-            </blockquote>
-            <p class="card-instruction">
-              Organizem as 4 etapas da viagem da água na ordem correta da Natureza (atribuam de <strong>1.º a 4.º</strong>), começando pelo aquecimento do Sol:
+            <div class="card-step-badge">Enigma 1 • Classificação</div>
+            <h3>Separar os Cartões de Animais</h3>
+            <p class="card-story">
+              Observem com atenção os animais dos cartões. Comparem as suas características e organizem-nos em grupos de animais com características em comum. Deem um nome a cada grupo e preparem-se para explicar as vossas escolhas.
             </p>
-            
-            <div class="cycle-cards-grid">
-              <div class="cycle-item">
-                <div class="cycle-item-top">
-                  <span class="sym">⭐</span>
-                  <select id="stage_evap" class="cycle-order-select">
-                    <option value="">Posição?</option>
-                    <option value="1">1.º Passo</option>
-                    <option value="2">2.º Passo</option>
-                    <option value="3">3.º Passo</option>
-                    <option value="4">4.º Passo</option>
-                  </select>
-                </div>
-                <strong>Evaporação</strong>
-                <small>O Sol aquece as águas e ela sobe aos céus em vapor invisível.</small>
+            <p class="card-instruction">
+              <em>Pista:</em> Observem o que cobre o corpo de cada animal e descubram como respira. Viver no mesmo lugar nem sempre significa pertencer ao mesmo grupo!
+            </p>
+            <div class="enigma-challenge-box">
+              <span class="challenge-prompt">🐾 Arrastem (ou cliquem para mover) os cartões dos animais para os 4 grupos e deem um nome a cada grupo:</span>
+              <div class="animal-deck-pool" id="animalDeckPool" data-group="pool">
+                <!-- 20 cartões de animais gerados em JS -->
               </div>
-
-              <div class="cycle-item">
-                <div class="cycle-item-top">
-                  <span class="sym">🔺</span>
-                  <select id="stage_cond" class="cycle-order-select">
-                    <option value="">Posição?</option>
-                    <option value="1">1.º Passo</option>
-                    <option value="2">2.º Passo</option>
-                    <option value="3">3.º Passo</option>
-                    <option value="4">4.º Passo</option>
-                  </select>
+              <div class="animal-groups-grid">
+                <div class="animal-group-zone" id="natDropZone1" data-group="group1">
+                  <div class="group-zone-header">
+                    <span>Grupo 1:</span>
+                    <input type="text" id="natGroup1" class="enigma-word-input compact" placeholder="Nome do grupo..." autocomplete="off">
+                  </div>
+                  <div class="group-drop-items" id="natDropItems1"></div>
                 </div>
-                <strong>Condensação</strong>
-                <small>O vapor arrefece no céu e forma as nuvens fofas.</small>
-              </div>
-
-              <div class="cycle-item">
-                <div class="cycle-item-top">
-                  <span class="sym">⚪</span>
-                  <select id="stage_prec" class="cycle-order-select">
-                    <option value="">Posição?</option>
-                    <option value="1">1.º Passo</option>
-                    <option value="2">2.º Passo</option>
-                    <option value="3">3.º Passo</option>
-                    <option value="4">4.º Passo</option>
-                  </select>
+                <div class="animal-group-zone" id="natDropZone2" data-group="group2">
+                  <div class="group-zone-header">
+                    <span>Grupo 2:</span>
+                    <input type="text" id="natGroup2" class="enigma-word-input compact" placeholder="Nome do grupo..." autocomplete="off">
+                  </div>
+                  <div class="group-drop-items" id="natDropItems2"></div>
                 </div>
-                <strong>Precipitação</strong>
-                <small>As nuvens ficam pesadas e a chuva refresca os campos.</small>
-              </div>
-
-              <div class="cycle-item">
-                <div class="cycle-item-top">
-                  <span class="sym">🟦</span>
-                  <select id="stage_esco" class="cycle-order-select">
-                    <option value="">Posição?</option>
-                    <option value="1">1.º Passo</option>
-                    <option value="2">2.º Passo</option>
-                    <option value="3">3.º Passo</option>
-                    <option value="4">4.º Passo</option>
-                  </select>
+                <div class="animal-group-zone" id="natDropZone3" data-group="group3">
+                  <div class="group-zone-header">
+                    <span>Grupo 3:</span>
+                    <input type="text" id="natGroup3" class="enigma-word-input compact" placeholder="Nome do grupo..." autocomplete="off">
+                  </div>
+                  <div class="group-drop-items" id="natDropItems3"></div>
                 </div>
-                <strong>Escoamento</strong>
-                <small>A água corre pelos rios e riachos até ao mar.</small>
+                <div class="animal-group-zone" id="natDropZone4" data-group="group4">
+                  <div class="group-zone-header">
+                    <span>Grupo 4:</span>
+                    <input type="text" id="natGroup4" class="enigma-word-input compact" value="Intrusos" readonly autocomplete="off">
+                  </div>
+                  <div class="group-drop-items" id="natDropItems4"></div>
+                </div>
               </div>
             </div>
 
@@ -777,31 +792,18 @@
 
           <!-- Card 2 -->
           <div class="flashcard glass-card rollup-hidden" id="cardNature2">
-            <div class="card-step-badge">Enigma 2 • Reconhecimento de Padrões</div>
-            <h3>O Alfabeto dos Símbolos da Terra</h3>
-            <p class="card-story">
-              Virem os cartões dos símbolos sem lhes mudar a ordem! No verso, cada símbolo revela uma letra sagrada:
-            </p>
-            <div class="symbol-letter-table">
-              <div class="sym-row"><span class="s">⭐ Estrela</span> ➔ <strong>F</strong></div>
-              <div class="sym-row"><span class="s">🔺 Triângulo</span> ➔ <strong>O</strong></div>
-              <div class="sym-row"><span class="s">⚪ Círculo</span> ➔ <strong>N</strong></div>
-              <div class="sym-row"><span class="s">🟦 Quadrado</span> ➔ <strong>T</strong></div>
-            </div>
+            <div class="card-step-badge">Enigma 2 • Exclusão de Grupo</div>
+            <h3>As Pistas do Guia</h3>
+            <blockquote class="riddle-quote">
+              “Vivemos sempre na água, temos brânquias para respirar. Mesmo com formas diferentes, no mesmo grupo nos vais encontrar. Descobre o grupo a que pertencemos e deixa-o de fora para continuar.”
+            </blockquote>
             <p class="card-instruction">
-              O vosso Disco tem <strong>6 anéis de letras</strong>! Temos F - O - N - T. Para o ciclo recomeçar, descubram a letra inicial de cada um dos dois protetores da terra da escola:
+              <em>Pista:</em> Temos um esqueleto interno, mas nem sempre é feito de ossos. Entre nós, há quem tenha nome de outro animal e quem pareça ter asas.
             </p>
             <div class="enigma-challenge-box">
-              <span class="challenge-prompt">🌱 Descubram as letras dos dois protetores:</span>
-              <div class="enigma-input-row">
-                <div class="enigma-input-group">
-                  <label class="enigma-input-label" for="inputNat2_1">A <strong>E</strong>rvilhaca do campo:</label>
-                  <input type="text" id="inputNat2_1" class="enigma-char-input" maxlength="1" placeholder="?" autocomplete="off">
-                </div>
-                <div class="enigma-input-group">
-                  <label class="enigma-input-label" for="inputNat2_2">O <strong>S</strong>obreiro do recreio:</label>
-                  <input type="text" id="inputNat2_2" class="enigma-char-input" maxlength="1" placeholder="?" autocomplete="off">
-                </div>
+              <span class="challenge-prompt">🐠 Cliquem no grupo que devem deixar de fora (fica riscado):</span>
+              <div class="nat-groups-select-grid" id="natEnigma2Groups">
+                <!-- Cartões dos 4 grupos gerados dinamicamente com os animais do Enigma 1 -->
               </div>
             </div>
 
@@ -817,19 +819,35 @@
 
           <!-- Card 3 -->
           <div class="flashcard glass-card rollup-hidden" id="cardNature3">
-            <div class="card-step-badge">Enigma 3 • Pensamento Algorítmico</div>
-            <h3>A Fonte da Vida</h3>
-            <p class="card-instruction">
-              Juntem as 6 letras descobertas (F - O - N - T - E - S). Qual é a palavra sagrada que dá nome às nascentes puras onde a água viva nasce do solo para alimentar toda a escola?
-            </p>
+            <div class="card-step-badge">Enigma 3 • Os Três Animais</div>
+            <h3>Identificar os Três Animais</h3>
+            <div class="step-memory-box" id="natureMemoryStep2">
+              <!-- Grupos restantes (sem o grupo excluído no Enigma 2) -->
+            </div>
+            <ol class="step-recipe">
+              <li><strong>Entre os mamíferos:</strong> as minhas pegadas são enormes e o meu nariz é muito especial (usa o nariz para agarrar).</li>
+              <li><strong>Entre as aves:</strong> sou incapaz de voar e uso as asas para me deslocar debaixo de água (veste preto e branco).</li>
+              <li><strong>Entre os intrusos:</strong> levo às costas o que parece uma casa, mas faz parte do meu corpo (cresce com ele).</li>
+            </ol>
             <div class="enigma-challenge-box">
-              <span class="challenge-prompt">💧 Qual é a Palavra Sagrada da Natureza?</span>
-              <div class="enigma-input-row">
-                <input type="text" id="inputNature3" class="enigma-word-input" maxlength="6" placeholder="PALAVRA DE 6 LETRAS" autocomplete="off">
+              <span class="challenge-prompt">🐾 Cliquem nas imagens dos animais acima pela ordem das 3 pistas (cliquem numa casa para limpar):</span>
+              <div class="nat-selected-slots" id="natSelectedSlots">
+                <button type="button" class="nat-animal-slot" id="natSlot0" onclick="clearNatureAnimalSlot(0)">
+                  <span class="slot-label">1.º Animal</span>
+                  <div class="slot-preview" id="natSlotPreview0">?</div>
+                </button>
+                <button type="button" class="nat-animal-slot" id="natSlot1" onclick="clearNatureAnimalSlot(1)">
+                  <span class="slot-label">2.º Animal</span>
+                  <div class="slot-preview" id="natSlotPreview1">?</div>
+                </button>
+                <button type="button" class="nat-animal-slot" id="natSlot2" onclick="clearNatureAnimalSlot(2)">
+                  <span class="slot-label">3.º Animal</span>
+                  <div class="slot-preview" id="natSlotPreview2">?</div>
+                </button>
               </div>
             </div>
 
-            <p class="action-alert" id="actionAlertNature">👉 Introduzam a vossa dedução no <strong>Disco da Natureza</strong> ao lado e cliquem em <strong>Testar e Destrancar Disco</strong>!</p>
+            <p class="action-alert" id="actionAlertNature">👉 Selecionem os 3 animais descobertos no <strong>Disco da Natureza</strong> ao lado e cliquem em <strong>Testar e Destrancar Disco</strong>!</p>
             
             <div class="card-rollup-nav">
               <button type="button" class="btn-card-prev" id="btnPrevNature3" onclick="rollupPrev('nature', 3)">
@@ -846,11 +864,11 @@
         <div class="disk-simulator glass-card">
           <div class="simulator-header">
             <h3>Disco dos Guardiões da Natureza</h3>
-            <span class="disk-meta">6 Anéis de Letras Alfabéticas</span>
+            <span class="disk-meta">3 Anéis de Animais</span>
           </div>
           
-          <div class="cylinder-tumbler" id="tumblerNature">
-            <!-- 6 letter dials generated dynamically in JS -->
+          <div class="cylinder-tumbler animal-tumbler" id="tumblerNature">
+            <!-- 3 animal dials generated dynamically in JS -->
           </div>
 
           <div class="cylinder-actions">
@@ -862,11 +880,15 @@
           <!-- Secret Map Inside Disc -->
           <div class="scroll-unlocked hidden" id="scrollNature">
             <div class="scroll-icon">🌿</div>
-            <h4>Mapa dos 8 Elementos das Alavancas Desbloqueado!</h4>
+            <h4>Pista do Pergaminho da Natureza!</h4>
             <p class="scroll-law">
-              <em>"Eis os símbolos das 8 alavancas: 1-Sol ☀️, 2-Tempestade 🌧️, 3-Coruja 🦉, 4-Rocha 🪨, 5-Broto 🌿, 6-Vento 🌪️, 7-Gota 💧, 8-Névoa 🌫️."</em>
+              <em>"Recuperem o grupo das aves. Excluam a ave que usa as asas para nadar debaixo de água. <strong>Quantas aves ficam no grupo?</strong>"</em>
             </p>
-            <span class="badge-ready">✓ Guardado na Mesa Central do Cofre</span>
+            <div class="scroll-discovery-row">
+              <label for="scrollAnsNature">A NOSSA DESCOBERTA (1.º Dígito):</label>
+              <input type="number" id="scrollAnsNature" class="mini-calc-input" min="0" max="9" placeholder="?" oninput="saveScrollDiscovery('nature')" onchange="saveScrollDiscovery('nature', true)">
+            </div>
+            <span class="badge-ready">✓ Guardado na Mesa Central do Cofre (1.º Dígito)</span>
           </div>
         </div>
       </div>
@@ -882,47 +904,55 @@
           <span class="climax-tag">O Grande Clímax • Trabalho de Equipa</span>
           <h2>A Arca dos Três Guardiões da Escola</h2>
           <p>
-            Ninguém consegue abrir a arca sozinho! Cada grupo trouxe a sua relíquia de sabedoria. 
-            Cruzem as regras na Mesa da Sabedoria e coloquem as <strong>8 alavancas na posição correta</strong>!
+            Ninguém consegue abrir a arca sozinho! Cada grupo trouxe a sua pista de sabedoria. 
+            Cruzem as pistas na Mesa da Sabedoria e rodem os <strong>3 dígitos do cadeado do baú</strong>!
           </p>
         </div>
 
-        <!-- The 3 Reunited Relics on the central table -->
+        <!-- The 3 Reunited Relics on the central table (Ordem: Natureza › Números › Palavras) -->
         <div class="central-table-relics">
-          <div class="relic-item locked" id="relicWords">
-            <span class="r-icon">📜</span>
-            <strong>Regra das Palavras:</strong>
-            <p id="relicTextWords">
-              <span class="relic-locked-hint">🔒 Trancado no Disco das Palavras<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>
+          <div class="relic-item parchment-scroll locked" id="relicNature">
+            <span class="r-icon">🌿</span>
+            <strong>1.º Dígito — Pergaminho da Natureza</strong>
+            <p id="relicTextNature">
+              <span class="relic-locked-hint">🔒 Trancado no Disco da Natureza<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>
             </p>
           </div>
-          <div class="relic-item locked" id="relicNumbers">
+          <div class="relic-item parchment-scroll locked" id="relicNumbers">
             <span class="r-icon">🗝️</span>
-            <strong>Regra dos Números:</strong>
+            <strong>2.º Dígito — Pergaminho dos Números</strong>
             <p id="relicTextNumbers">
               <span class="relic-locked-hint">🔒 Trancado no Disco dos Números<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>
             </p>
           </div>
-          <div class="relic-item locked" id="relicNature">
-            <span class="r-icon">🌿</span>
-            <strong>Mapa da Natureza:</strong>
-            <p id="relicTextNature">
-              <span class="relic-locked-hint">🔒 Trancado no Disco da Natureza<br><small>Resolvam os 3 enigmas e abram o disco para libertar o mapa.</small></span>
+          <div class="relic-item parchment-scroll locked" id="relicWords">
+            <span class="r-icon">📜</span>
+            <strong>3.º Dígito — Pergaminho das Palavras</strong>
+            <p id="relicTextWords">
+              <span class="relic-locked-hint">🔒 Trancado no Disco das Palavras<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>
             </p>
           </div>
         </div>
       </div>
 
-      <!-- The Grand Interactive 8-Lever Vault Mechanism -->
+      <!-- The Grand Interactive 3-Digit Treasure Chest -->
       <div class="vault-container glass-card">
         <div class="vault-header-plate">
           <div class="vault-title-engraved">ARCA DOS GUARDIÕES</div>
-          <div class="vault-subtitle">8 Trincos Sagrados • Posição 0 (Baixo) / 1 (Cima)</div>
+          <div class="vault-subtitle">Ordem do Código: <strong>NATUREZA › NÚMEROS › PALAVRAS</strong></div>
         </div>
 
-        <!-- The 8 Levers Physical Interface -->
-        <div class="levers-rack" id="leversRack">
-          <!-- 8 levers with symbols, toggle handles, status lamps generated by JS -->
+        <div class="treasure-chest-wrapper">
+          <div class="treasure-chest-real" id="treasureChestReal">
+            <img src="assets/images/treasure_chest_real.jpg" alt="Arca Antiga dos Três Guardiões" class="treasure-chest-img">
+            <div class="chest-open-glow"></div>
+            <div class="chest-open-sparkles">✨ 🌟 💎 🌟 ✨</div>
+            <div class="chest-lock-overlay">
+              <div class="chest-dials" id="chestDials">
+                <!-- 3 digit dials generated by JS -->
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="vault-controls">
@@ -930,7 +960,7 @@
             <span class="btn-sparkle">✨</span> Destrancar a Arca da Escola! <span class="btn-sparkle">✨</span>
           </button>
           <button class="btn-vault-reset" onclick="resetLevers()">
-            ↺ Repor Alavancas a Zero
+            ↺ Repor Código a Zero
           </button>
         </div>
 
@@ -987,11 +1017,99 @@
     </div>
   </div>
 
+  <!-- Modal: História Escrita (Cenas 1, 2 e 3) -->
+  <div id="writtenStoryModal" class="written-story-backdrop hidden" onclick="if(event.target === this) closeWrittenStoryModal()">
+    <div class="written-story-card">
+      <button class="modal-close-corner" onclick="closeWrittenStoryModal()" aria-label="Fechar">✕</button>
+      <div class="written-story-header">
+        <span class="academy-tag">📜 A Lenda do Guardião</span>
+        <h2>A História dos Três Guardiões</h2>
+        <p class="written-story-note">O Guardião da Escola • Sábio Protetor dos Três Saberes</p>
+      </div>
+
+      <div class="written-story-chapters">
+        <div class="written-story-scene1">
+          <img src="assets/images/wizard_narrator.jpg" alt="O Guardião da Escola" class="written-story-avatar">
+        </div>
+
+        <div class="story-chapter-item">
+          <h3>🧙‍♂️ Cena 1 — O Chamamento do Guardião</h3>
+          <p class="written-story-quote">
+            "Olá, pequenos exploradores! Aproximem-se sem receio. Eu sou o Guardião da vossa escola. Há muitos, muitos anos, quando este pátio onde vocês correm ainda era apenas relva e árvores antigas, escondi aqui um grande segredo… um tesouro verdadeiro, guardado com todo o cuidado para quando chegasse uma turma curiosa e corajosa como a vossa!"
+          </p>
+        </div>
+
+        <div class="story-chapter-item">
+          <h3>🛡️ Cena 2 — As Três Equipas da Turma</h3>
+          <p class="written-story-quote">
+            "Para desvendar este mistério, a turma foi dividida em três equipas sagradas: os Guardiões das Palavras, mestres das letras e das rimas; os Guardiões dos Números, detetives dos cálculos e das regularidades; e os Guardiões da Natureza, protetores dos ciclos da terra. Lembrem-se da regra de ouro: ninguém no mundo consegue descobrir este segredo sozinho!"
+          </p>
+        </div>
+
+        <div class="story-chapter-item">
+          <h3>⚙️ Cena 3 — Os Três Discos Secretos</h3>
+          <p class="written-story-quote">
+            "Cada grupo tem em sua posse um artefato ancestral: o Disco das Palavras com 6 letras, o Disco dos Números com 5 algarismos e o Disco da Natureza com 3 animais. Cada grupo tem de resolver 3 enigmas encadeados para encontrar a combinação do seu disco e libertar o pergaminho que repousa no seu interior!"
+          </p>
+        </div>
+
+        <div class="story-chapter-item">
+          <h3>🎯 Cena 4 — Escolham a Vossa Missão</h3>
+          <p class="written-story-quote">
+            "Chegou o momento decisivo! Cada equipa tem o seu desafio sagrado para desvendar o seu disco ancestral. Escolham democraticamente qual das três missões pretendem iniciar primeiro!"
+          </p>
+        </div>
+      </div>
+
+      <div class="written-story-footer">
+        <button class="btn-primary-glow" onclick="closeWrittenStoryModal()">
+          Voltar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manual de Instruções (Folheto) -->
+  <div id="flyerModal" class="written-story-backdrop hidden" onclick="if(event.target === this) closeFlyerModal()">
+    <div class="written-story-card" style="max-width: 960px;">
+      <button class="modal-close-corner" onclick="closeFlyerModal()" aria-label="Fechar">✕</button>
+      <div class="written-story-header">
+        <span class="academy-tag">📘 Guia de Missão</span>
+        <h2>Manual de Instruções</h2>
+      </div>
+      <div class="written-story-chapters" style="text-align: center;">
+        <img src="assets/cartoes/Flayer.png" alt="Manual de Instruções - A Arca dos Três Guardiões" style="width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(230,180,34,0.35);">
+      </div>
+      <div class="written-story-footer">
+        <button class="btn-primary-glow" onclick="closeFlyerModal()">Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Místico: Os 3 Pergaminhos Reunidos -> Cofre Final Desbloqueado -->
+  <div id="vaultReadyModal" class="victory-modal-backdrop hidden" onclick="if(event.target === this) closeVaultReadyModal()">
+    <div class="victory-modal-card vault-ready-card">
+      <div class="celebration-particles">✨ 📜 🗝️ 🌿 ✨</div>
+      <h2 class="victory-title">Os Três Pergaminhos Foram Reunidos!</h2>
+      <div class="victory-scroll">
+        <h3>O Chamamento do Baú Final</h3>
+        <p>
+          <em>"Sábios Guardiões da Escola! Os três discos ancestrais abriram-se e libertaram os seus pergaminhos sagrados. Juntem-se agora na Mesa da Sabedoria, cruzem as três pistas pela ordem correta e descubram o código de 3 dígitos que abre o Baú Final!"</em>
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.2rem;">
+        <button type="button" class="btn-primary-glow" onclick="closeVaultReadyModal(); switchTab('tab-vault');">
+          🔐 Ir para o Cofre Final ›
+        </button>
+      </div>
+    </div>
+  </div>
+
   <footer class="app-footer">
     <p>Protótipo de Pensamento Computacional e Paradigmas de Programação • 1.º Ciclo do Ensino Básico (3.º e 4.º Anos)</p>
     <p>Mestrado em Ensino de Informática • Cristina Lages • Paula Pinho</p>
   </footer>
 
-  <script src="app.js?v=5.0"></script>
+  <script src="app.js?v=8.2"></script>
 </body>
 </html>
