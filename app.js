@@ -141,18 +141,78 @@ function playSound(type) {
         osc.start(now + idx * 0.12);
         osc.stop(now + idx * 0.12 + 0.8);
       });
+    } else if (type === 'vaultOpen') {
+      // 1) Crisp mechanical padlock latch clicks
+      [0, 0.09].forEach((offset, i) => {
+        const clickOsc = audioCtx.createOscillator();
+        const clickGain = audioCtx.createGain();
+        clickOsc.type = 'triangle';
+        clickOsc.frequency.setValueAtTime(i === 0 ? 520 : 780, now + offset);
+        clickOsc.frequency.exponentialRampToValueAtTime(180, now + offset + 0.06);
+        clickGain.gain.setValueAtTime(0.28, now + offset);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+        clickOsc.connect(clickGain);
+        clickGain.connect(audioCtx.destination);
+        clickOsc.start(now + offset);
+        clickOsc.stop(now + offset + 0.07);
+      });
+
+      // 2) Magical rising treasure-chest fanfare & shimmer
+      const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+      chord.forEach((freq, idx) => {
+        const startAt = now + 0.22 + idx * 0.11;
+        const osc = audioCtx.createOscillator();
+        const harmonic = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        harmonic.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startAt);
+        harmonic.frequency.setValueAtTime(freq * 2, startAt);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, startAt + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 1.15);
+        osc.connect(gain);
+        harmonic.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startAt);
+        harmonic.start(startAt);
+        osc.stop(startAt + 1.2);
+        harmonic.stop(startAt + 1.2);
+      });
     } else if (type === 'error') {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.setValueAtTime(110, now + 0.1);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.25);
+      // Heavy mechanical lock-resist thud + gentle descending "uh-oh" tone
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(650, now);
+      filter.connect(audioCtx.destination);
+
+      // Two short muffled lock-rattle pulses
+      [0, 0.14].forEach((offset, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        const startFreq = idx === 0 ? 195 : 145;
+        const endFreq = idx === 0 ? 150 : 98;
+        osc.frequency.setValueAtTime(startFreq, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + offset + 0.13);
+
+        const sub = audioCtx.createOscillator();
+        sub.type = 'sawtooth';
+        sub.frequency.setValueAtTime(startFreq * 0.5, now + offset);
+        sub.frequency.exponentialRampToValueAtTime(endFreq * 0.5, now + offset + 0.13);
+
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.26, now + offset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+
+        osc.connect(gain);
+        sub.connect(gain);
+        gain.connect(filter);
+        osc.start(now + offset);
+        sub.start(now + offset);
+        osc.stop(now + offset + 0.19);
+        sub.stop(now + offset + 0.19);
+      });
     }
   } catch (e) {
     console.warn("Audio Context Warning:", e);
@@ -2545,7 +2605,7 @@ function testVault() {
 
   if (isCorrect) {
     gameState.vaultUnlocked = true;
-    playMysticalVaultUnlockSound();
+    playSound('vaultOpen');
     const chestEl = document.getElementById('treasureChestReal');
     if (chestEl) {
       chestEl.classList.remove('chest-opening');
@@ -2558,6 +2618,7 @@ function testVault() {
     }
     saveCurrentGameState(true);
     setTimeout(() => {
+      playSound('victory');
       openVictoryModal();
     }, 2000);
   } else {
