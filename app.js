@@ -1382,15 +1382,22 @@ window.toggleNumberShape = toggleNumberShape;
 
 function saveScrollDiscovery(groupKey, immediate = false, sourceVal = null) {
   const cap = getGroupCap(groupKey);
-  const scrollInp = document.getElementById(`scrollAns${cap}`);
   const vaultInp = document.getElementById(`vaultAns${cap}`);
-  if (sourceVal !== null) {
-    if (scrollInp && document.activeElement !== scrollInp) scrollInp.value = sourceVal;
-    if (vaultInp && document.activeElement !== vaultInp) vaultInp.value = sourceVal;
-  } else if (scrollInp && vaultInp && document.activeElement !== vaultInp) {
-    vaultInp.value = scrollInp.value;
+  const val = sourceVal !== null ? String(sourceVal).trim() : (vaultInp ? vaultInp.value.trim() : '');
+  if (vaultInp && sourceVal !== null && document.activeElement !== vaultInp) {
+    vaultInp.value = val;
   }
-  collectEnigmaInputs(groupKey);
+  if (!sharedGameState.respostas_enigmas) {
+    sharedGameState.respostas_enigmas = {
+      words: { step1: {}, step2: {}, step3: {} },
+      numbers: { step1: {}, step2: {}, step3: {} },
+      nature: { step1: {}, step2: {}, step3: {} }
+    };
+  }
+  if (!sharedGameState.respostas_enigmas[groupKey]) {
+    sharedGameState.respostas_enigmas[groupKey] = { step1: {}, step2: {}, step3: {} };
+  }
+  sharedGameState.respostas_enigmas[groupKey].scrollDigit = val;
   if (sourceVal === null) updateVaultRelic(groupKey);
   saveCurrentGameState(true, immediate);
 }
@@ -1424,8 +1431,8 @@ function collectEnigmaInputs(group, step) {
 
   const grpData = sharedGameState.respostas_enigmas[group];
   const cap = getGroupCap(group);
-  const scrollInp = document.getElementById(`scrollAns${cap}`);
-  if (scrollInp && scrollInp.value.trim() !== '') {
+  const scrollInp = document.getElementById(`vaultAns${cap}`) || document.getElementById(`scrollAns${cap}`);
+  if (scrollInp) {
     grpData.scrollDigit = scrollInp.value.trim();
   }
 
@@ -2362,7 +2369,9 @@ function testDisc(groupKey) {
     const nowAllUnlocked = !!(gameState.discs.words?.unlocked && gameState.discs.numbers?.unlocked && gameState.discs.nature?.unlocked);
     if (nowAllUnlocked && !wasAllUnlocked) {
       playMysticalVaultUnlockSound();
-      showToast('✨ Os 3 discos abriram! Respondam ao pergaminho abaixo e cliquem em "🔐 O Cofre Final" no topo!');
+      setTimeout(() => {
+        openVaultReadyModal();
+      }, 650);
     }
   } else {
     playSound('error');
@@ -2379,58 +2388,70 @@ function updateVaultRelic(groupKey) {
   if (groupKey === 'words') {
     const relic = document.getElementById('relicWords');
     const txt = document.getElementById('relicTextWords');
-    const val = document.getElementById('scrollAnsWords')?.value?.trim() || sharedGameState?.respostas_enigmas?.words?.scrollDigit || '';
+    const val = sharedGameState?.respostas_enigmas?.words?.scrollDigit || '';
     if (relic) {
       relic.classList.toggle('active', isUnlocked);
       relic.classList.toggle('locked', !isUnlocked);
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `Recuperem <strong>POEMAS</strong>, tirem as vogais. Quantas letras ficaram?
+        txt.innerHTML = `<div style="margin-bottom:0.4rem; font-size:0.86rem;">📌 <strong>Resumo:</strong> Palavra do cilindro ➔ <strong>POEMAS</strong></div>
+          Recuperem a palavra <strong>POEMAS</strong> e tirem as vogais. <strong>Quantas letras ficaram?</strong>
           <div class="parchment-edit-row">
             <label for="vaultAnsWords">Descoberta:</label>
             <input type="number" id="vaultAnsWords" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('words', false, this.value)" onchange="saveScrollDiscovery('words', true, this.value)">
           </div>`;
       } else {
-        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco das Palavras<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
+        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco das Palavras<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>';
       }
     }
   } else if (groupKey === 'numbers') {
     const relic = document.getElementById('relicNumbers');
     const txt = document.getElementById('relicTextNumbers');
-    const val = document.getElementById('scrollAnsNumbers')?.value?.trim() || sharedGameState?.respostas_enigmas?.numbers?.scrollDigit || '';
+    const val = sharedGameState?.respostas_enigmas?.numbers?.scrollDigit || '';
     if (relic) {
       relic.classList.toggle('active', isUnlocked);
       relic.classList.toggle('locked', !isUnlocked);
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `De 1, 2, 3, 4 e 5, eliminem os pares e os maiores que 2. Que algarismo restou?
+        txt.innerHTML = `<div style="margin-bottom:0.4rem; font-size:0.86rem;">📌 <strong>Resumo:</strong> Código do cilindro ➔ <strong>6 · 14 · 26 (61426)</strong></div>
+          Comecem com <strong>1, 2, 3, 4 e 5</strong>. Eliminem os pares e os maiores que 2. <strong>Que algarismo restou?</strong>
           <div class="parchment-edit-row">
             <label for="vaultAnsNumbers">Descoberta:</label>
             <input type="number" id="vaultAnsNumbers" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('numbers', false, this.value)" onchange="saveScrollDiscovery('numbers', true, this.value)">
           </div>`;
       } else {
-        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco dos Números<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
+        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco dos Números<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>';
       }
     }
   } else if (groupKey === 'nature') {
     const relic = document.getElementById('relicNature');
     const txt = document.getElementById('relicTextNature');
-    const val = document.getElementById('scrollAnsNature')?.value?.trim() || sharedGameState?.respostas_enigmas?.nature?.scrollDigit || '';
+    const val = sharedGameState?.respostas_enigmas?.nature?.scrollDigit || '';
+    const birdGroup = [1, 2, 3, 4]
+      .map(i => ({
+        name: (document.getElementById(`natGroup${i}`)?.value || '').trim(),
+        animals: Array.from(document.querySelectorAll(`#natDropItems${i} .animal-card-item`)).map(c => c.dataset.animalId)
+      }))
+      .find(g => g.animals.includes('pinguim') || g.animals.includes('galinha')) || { name: 'Aves', animals: ['galinha', 'pinguim', 'avestruz', 'flamingo', 'pelicano'] };
+    const thumbsHtml = birdGroup.animals
+      .map(id => `<img src="assets/cartoes/animais/${id}.png" alt="${id}" style="width:28px;height:36px;object-fit:cover;border-radius:4px;border:1px solid #8c5a2b;">`)
+      .join('');
     if (relic) {
       relic.classList.toggle('active', isUnlocked);
       relic.classList.toggle('locked', !isUnlocked);
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `No grupo das aves, excluam a que nada debaixo de água. Quantas aves ficam?
+        txt.innerHTML = `<div style="margin-bottom:0.4rem; font-size:0.86rem;">📌 <strong>Resumo (${birdGroup.name || 'Aves'}):</strong><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:4px;">${thumbsHtml}</div></div>
+          Recuperem o grupo das aves e excluam a ave que nada debaixo de água. <strong>Quantas aves ficam?</strong>
           <div class="parchment-edit-row">
             <label for="vaultAnsNature">Descoberta:</label>
             <input type="number" id="vaultAnsNature" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('nature', false, this.value)" onchange="saveScrollDiscovery('nature', true, this.value)">
           </div>`;
       } else {
-        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco da Natureza<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
+        txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco da Natureza<br><small>Resolvam os 3 enigmas e abram o disco para libertar o pergaminho.</small></span>';
       }
     }
   }
