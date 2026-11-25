@@ -321,10 +321,13 @@ function applySharedState(data) {
     ['words', 'numbers', 'nature'].forEach(type => {
       const arr = data.discos[type];
       if (Array.isArray(arr)) {
+        const targetLen = gameState.discs[type].target.length;
         if (type === 'nature') {
-          gameState.discs.nature.current = arr.map(v => ANIMAL_CARD_IDS.includes(v) ? v : 'golfinho');
+          const sliced = arr.slice(0, targetLen);
+          while (sliced.length < targetLen) sliced.push('golfinho');
+          gameState.discs.nature.current = sliced.map(v => ANIMAL_CARD_IDS.includes(v) ? v : 'golfinho');
         } else {
-          gameState.discs[type].current = [...arr];
+          gameState.discs[type].current = arr.slice(0, targetLen);
         }
         gameState.discs[type].current.forEach((val, i) => {
           const dial = document.getElementById(`dial_${type}_${i}`);
@@ -2310,7 +2313,7 @@ window.closeVaultReadyModal = closeVaultReadyModal;
 function testDisc(groupKey) {
   initAudio();
   const disc = gameState.discs[groupKey];
-  const isCorrect = disc.current.every((val, idx) => val === disc.target[idx]);
+  const isCorrect = disc.target.every((val, idx) => disc.current[idx] === val);
 
   if (isCorrect) {
     const wasAllUnlocked = !!(gameState.discs.words?.unlocked && gameState.discs.numbers?.unlocked && gameState.discs.nature?.unlocked);
