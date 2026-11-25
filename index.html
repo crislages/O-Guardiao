@@ -993,12 +993,12 @@
     <div class="disc-error-card">
       <button class="modal-close-corner" onclick="closeDiscErrorModal()" aria-label="Fechar">✕</button>
       <div class="disc-error-icon">🔒</div>
-      <h3 class="disc-error-title">O Disco Resiste!</h3>
+      <h3 class="disc-error-title" id="discErrorTitle">O Disco Resiste!</h3>
       <p class="disc-error-message" id="discErrorMessage">
         O disco resiste e não destrancou! A combinação ainda não está correta. Revejam com calma os vossos 3 enigmas para encontrar onde está o engano!
       </p>
       <div class="disc-error-actions">
-        <button class="btn-disc-error-review" onclick="closeDiscErrorModal(true)">
+        <button class="btn-disc-error-review" id="discErrorBtn" onclick="closeDiscErrorModal(true)">
           🔍 Rever os Enigmas
         </button>
       </div>
@@ -1098,6 +1098,6 @@
     <p>Mestrado em Ensino de Informática • Cristina Lages • Paula Pinho</p>
   </footer>
 
-  <script src="app.js?v=8.7"></script>
+  <script src="app.js?v=8.8"></script>
 </body>
 </html>

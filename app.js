@@ -2563,10 +2563,18 @@ function testVault() {
   } else {
     playSound('error');
     if (feedback) {
-      feedback.classList.remove('hidden');
-      feedback.classList.add('error');
-      feedback.textContent = '🔒 O cadeado resiste! Verifiquem as pistas dos três grupos para alinhar os 3 dígitos corretos.';
+      feedback.classList.add('hidden');
+      feedback.classList.remove('error');
     }
+    openDiscErrorModal(
+      'O cadeado resiste! Verifiquem as pistas dos três grupos para alinhar os 3 dígitos corretos.',
+      null,
+      {
+        title: 'O Cadeado Resiste!',
+        buttonText: '🔍 Rever os Pergaminhos',
+        isVault: true
+      }
+    );
   }
 }
 
@@ -2584,11 +2592,21 @@ function closeVictoryModal() {
 
 // --- Modal Popup Quadrado Central: Aviso do Disco Resiste ---
 let currentDiscErrorGroup = null;
+let currentDiscErrorIsVault = false;
 
-function openDiscErrorModal(message, groupKey) {
+function openDiscErrorModal(message, groupKey, options = {}) {
   currentDiscErrorGroup = groupKey || null;
+  currentDiscErrorIsVault = !!options.isVault;
   const modal = document.getElementById('discErrorModal');
+  const titleEl = document.getElementById('discErrorTitle');
   const msgEl = document.getElementById('discErrorMessage');
+  const btnEl = document.getElementById('discErrorBtn');
+  if (titleEl) {
+    titleEl.textContent = options.title || 'O Disco Resiste!';
+  }
+  if (btnEl) {
+    btnEl.textContent = options.buttonText || '🔍 Rever os Enigmas';
+  }
   if (msgEl && message) {
     const cleanMsg = message.replace(/^🔒\s*/, '');
     msgEl.textContent = cleanMsg;
@@ -2603,8 +2621,13 @@ function closeDiscErrorModal(shouldScrollToEnigmas = false) {
   if (modal) {
     modal.classList.add('hidden');
   }
-  if (shouldScrollToEnigmas && currentDiscErrorGroup) {
-    scrollToActiveCard(currentDiscErrorGroup);
+  if (shouldScrollToEnigmas) {
+    if (currentDiscErrorIsVault) {
+      const relics = document.querySelector('.central-table-relics');
+      if (relics) relics.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (currentDiscErrorGroup) {
+      scrollToActiveCard(currentDiscErrorGroup);
+    }
   }
 }
 
