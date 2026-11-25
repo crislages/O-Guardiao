@@ -42,7 +42,7 @@ const gameState = {
 const storyScenes = [
   {
     tag: "As Três Equipas da Turma",
-    image: "assets/images/guardians_crests.png",
+    image: "assets/images/guardians_crests.PNG",
     text: "Para desvendar este mistério, a turma foi dividida em três equipas sagradas: os Guardiões das Palavras, mestres das letras e das rimas; os Guardiões dos Números, detetives dos cálculos e das regularidades; e os Guardiões da Natureza, protetores dos ciclos da terra. Lembrem-se da regra de ouro: ninguém no mundo consegue descobrir este segredo sozinho!"
   },
   {
