@@ -4,7 +4,7 @@
 
 // --- Global State ---
 const gameState = {
-  soundEnabled: false,
+  soundEnabled: true,
   currentScene: 0,
   
   // Enigmas completion state for each group (3 flashcards per mission)
