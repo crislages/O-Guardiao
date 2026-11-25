@@ -703,11 +703,12 @@ function updateVaultLockState() {
   const navVaultBtn = document.getElementById('btnNavVault');
   if (navVaultBtn) {
     navVaultBtn.classList.toggle('vault-locked', !unlocked);
+    navVaultBtn.classList.toggle('vault-ready-pulse', unlocked && !gameState.vaultUnlocked);
     navVaultBtn.innerHTML = unlocked
       ? '<span class="nav-icon">🔐</span> O Cofre Final'
       : '<span class="nav-icon">🔒</span> O Cofre Final';
     navVaultBtn.title = unlocked
-      ? 'Aceder ao Cofre Final'
+      ? 'Cofre Final Desbloqueado! Clica para abrir'
       : 'Trancado: os 3 grupos têm de descobrir os 3 enigmas primeiro';
   }
 
@@ -1379,9 +1380,18 @@ function toggleNumberShape(btn) {
 }
 window.toggleNumberShape = toggleNumberShape;
 
-function saveScrollDiscovery(groupKey, immediate = false) {
+function saveScrollDiscovery(groupKey, immediate = false, sourceVal = null) {
+  const cap = getGroupCap(groupKey);
+  const scrollInp = document.getElementById(`scrollAns${cap}`);
+  const vaultInp = document.getElementById(`vaultAns${cap}`);
+  if (sourceVal !== null) {
+    if (scrollInp && document.activeElement !== scrollInp) scrollInp.value = sourceVal;
+    if (vaultInp && document.activeElement !== vaultInp) vaultInp.value = sourceVal;
+  } else if (scrollInp && vaultInp && document.activeElement !== vaultInp) {
+    vaultInp.value = scrollInp.value;
+  }
   collectEnigmaInputs(groupKey);
-  updateVaultRelic(groupKey);
+  if (sourceVal === null) updateVaultRelic(groupKey);
   saveCurrentGameState(true, immediate);
 }
 window.saveScrollDiscovery = saveScrollDiscovery;
@@ -2352,9 +2362,7 @@ function testDisc(groupKey) {
     const nowAllUnlocked = !!(gameState.discs.words?.unlocked && gameState.discs.numbers?.unlocked && gameState.discs.nature?.unlocked);
     if (nowAllUnlocked && !wasAllUnlocked) {
       playMysticalVaultUnlockSound();
-      setTimeout(() => {
-        openVaultReadyModal();
-      }, 450);
+      showToast('✨ Os 3 discos abriram! Respondam ao pergaminho abaixo e cliquem em "🔐 O Cofre Final" no topo!');
     }
   } else {
     playSound('error');
@@ -2378,7 +2386,11 @@ function updateVaultRelic(groupKey) {
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `Recuperem <strong>POEMAS</strong>, tirem as vogais. Quantas letras ficaram?${val ? `<br><strong>Descoberta do grupo: ${val}</strong>` : ''}`;
+        txt.innerHTML = `Recuperem <strong>POEMAS</strong>, tirem as vogais. Quantas letras ficaram?
+          <div class="parchment-edit-row">
+            <label for="vaultAnsWords">Descoberta:</label>
+            <input type="number" id="vaultAnsWords" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('words', false, this.value)" onchange="saveScrollDiscovery('words', true, this.value)">
+          </div>`;
       } else {
         txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco das Palavras<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
       }
@@ -2393,7 +2405,11 @@ function updateVaultRelic(groupKey) {
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `De 1, 2, 3, 4 e 5, eliminem os pares e os maiores que 2. Que algarismo restou?${val ? `<br><strong>Descoberta do grupo: ${val}</strong>` : ''}`;
+        txt.innerHTML = `De 1, 2, 3, 4 e 5, eliminem os pares e os maiores que 2. Que algarismo restou?
+          <div class="parchment-edit-row">
+            <label for="vaultAnsNumbers">Descoberta:</label>
+            <input type="number" id="vaultAnsNumbers" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('numbers', false, this.value)" onchange="saveScrollDiscovery('numbers', true, this.value)">
+          </div>`;
       } else {
         txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco dos Números<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
       }
@@ -2408,7 +2424,11 @@ function updateVaultRelic(groupKey) {
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `No grupo das aves, excluam a que nada debaixo de água. Quantas aves ficam?${val ? `<br><strong>Descoberta do grupo: ${val}</strong>` : ''}`;
+        txt.innerHTML = `No grupo das aves, excluam a que nada debaixo de água. Quantas aves ficam?
+          <div class="parchment-edit-row">
+            <label for="vaultAnsNature">Descoberta:</label>
+            <input type="number" id="vaultAnsNature" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('nature', false, this.value)" onchange="saveScrollDiscovery('nature', true, this.value)">
+          </div>`;
       } else {
         txt.innerHTML = '<span class="relic-locked-hint">🔒 Trancado no Disco da Natureza<br><small>Resolvam os 3 enigmas e abram o disco para libertar a pista.</small></span>';
       }

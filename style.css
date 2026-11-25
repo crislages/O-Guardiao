@@ -4455,6 +4455,53 @@ body {
   100% { opacity: 0; transform: translate(-50%, -75px) scale(1.4); }
 }
 
+/* Vault Nav Button Attention Pulse when all 3 discs are open */
+.nav-btn.vault-ready-pulse {
+  border-color: var(--gold-glow) !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, rgba(230, 180, 34, 0.35), rgba(245, 158, 11, 0.25)) !important;
+  animation: vaultNavPulse 1.5s infinite ease-in-out;
+}
+
+@keyframes vaultNavPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 26px rgba(255, 215, 0, 0.95); transform: scale(1.05); }
+}
+
+.parchment-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed rgba(92, 45, 12, 0.35);
+}
+
+.parchment-edit-row label {
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: #5c2d0c;
+}
+
+.parchment-digit-input {
+  width: 54px;
+  height: 38px;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 900;
+  border-radius: 8px;
+  border: 2px solid #8c5a2b;
+  background: rgba(255, 252, 240, 0.92);
+  color: #2f1a0c;
+  outline: none;
+}
+
+.parchment-digit-input:focus {
+  border-color: #b45309;
+  box-shadow: 0 0 10px rgba(217, 119, 6, 0.45);
+}
+
 .chest-latch-bolt {
   width: 26px;
   height: 18px;
