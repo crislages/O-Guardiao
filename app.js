@@ -2395,8 +2395,8 @@ function updateVaultRelic(groupKey) {
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `<div style="margin-bottom:0.4rem; font-size:0.86rem;">📌 <strong>Resumo:</strong> Palavra do cilindro ➔ <strong>POEMAS</strong></div>
-          Recuperem a palavra <strong>POEMAS</strong> e tirem as vogais. <strong>Quantas letras ficaram?</strong>
+        txt.innerHTML = `<div style="font-size:0.86rem;">📌 <strong>Resumo:</strong> Palavra do cilindro ➔ <strong>POEMAS</strong></div>
+          <div class="parchment-riddle-text">Recuperem a palavra <strong>POEMAS</strong> e tirem as vogais. <strong>Quantas letras ficaram?</strong></div>
           <div class="parchment-edit-row">
             <label for="vaultAnsWords">Descoberta:</label>
             <input type="number" id="vaultAnsWords" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('words', false, this.value)" onchange="saveScrollDiscovery('words', true, this.value)">
@@ -2415,8 +2415,7 @@ function updateVaultRelic(groupKey) {
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `<div style="margin-bottom:0.4rem; font-size:0.86rem;">📌 <strong>Resumo:</strong> Código do cilindro ➔ <strong>6 · 14 · 26 (61426)</strong></div>
-          Comecem com <strong>1, 2, 3, 4 e 5</strong>. Eliminem os pares e os maiores que 2. <strong>Que algarismo restou?</strong>
+        txt.innerHTML = `<div class="parchment-riddle-text">Comecem com <strong>1, 2, 3, 4 e 5</strong>. Eliminem os pares e os maiores que 2. <strong>Que algarismo restou?</strong></div>
           <div class="parchment-edit-row">
             <label for="vaultAnsNumbers">Descoberta:</label>
             <input type="number" id="vaultAnsNumbers" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('numbers', false, this.value)" onchange="saveScrollDiscovery('numbers', true, this.value)">
@@ -2444,8 +2443,8 @@ function updateVaultRelic(groupKey) {
     }
     if (txt) {
       if (isUnlocked) {
-        txt.innerHTML = `<div style="margin-bottom:0.4rem; font-size:0.86rem;">📌 <strong>Resumo (${birdGroup.name || 'Aves'}):</strong><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:4px;">${thumbsHtml}</div></div>
-          Recuperem o grupo das aves e excluam a ave que nada debaixo de água. <strong>Quantas aves ficam?</strong>
+        txt.innerHTML = `<div style="font-size:0.86rem;">📌 <strong>Resumo (${birdGroup.name || 'Aves'}):</strong><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:4px;">${thumbsHtml}</div></div>
+          <div class="parchment-riddle-text">Recuperem o grupo das aves e excluam a ave que nada debaixo de água. <strong>Quantas aves ficam?</strong></div>
           <div class="parchment-edit-row">
             <label for="vaultAnsNature">Descoberta:</label>
             <input type="number" id="vaultAnsNature" class="parchment-digit-input" min="0" max="9" placeholder="?" value="${val}" oninput="saveScrollDiscovery('nature', false, this.value)" onchange="saveScrollDiscovery('nature', true, this.value)">
